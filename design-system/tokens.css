@@ -1,0 +1,32 @@
+/* Nest design tokens. The one place for colours, type and sizes. */
+:root {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --ink: #1B2230;
+  --muted: #5F6878;
+  --quiet: #C3CBD7;
+  --primary: #3B63D6;
+  --on-primary: #FFFFFF;
+  --blue-text: #2A4BAF;
+  --track: #DDE4EE;
+  --line: #E3E8EF;
+  --chip: #E9EDF3;
+  --red-text: #B03A2E;
+  --gutter: 22px;
+  --size-button: 54px;
+  --size-nav: 56px;
+  --size-tab: 52px;
+  --size-row: 50px;
+  --size-line: 3px;
+  --font-sans: Outfit, -apple-system, system-ui, sans-serif;
+}
+.amount { font-family: var(--font-sans); font-size: 56px; line-height: 62px; font-weight: 300; letter-spacing: -1.1px; }
+.figure { font-family: var(--font-sans); font-size: 48px; line-height: 56px; font-weight: 300; letter-spacing: -1px; }
+.title { font-family: var(--font-sans); font-size: 34px; line-height: 42px; font-weight: 400; letter-spacing: -0.3px; }
+.heading { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-weight: 600; }
+.button { font-family: var(--font-sans); font-size: 17px; line-height: 22px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 17px; line-height: 22px; font-weight: 400; }
+.small { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 400; }
+.caption { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.overline { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+.tab { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 400; }
