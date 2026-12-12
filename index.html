@@ -191,11 +191,11 @@ body:not(.on-overview) #updateBtn { display: none; }
   </section>
 
   <!-- Deposits -->
-  <section class="view" id="v-deposits" aria-label="Deposits">
+  <section class="view" id="v-deposits" aria-label="Term deposits">
     <div class="wrap">
       <div class="topbar">
         <p class="caption muted" id="dCount"></p>
-        <button class="round blue" id="dAdd" aria-label="Add deposit" style="color:var(--blue-text);justify-content:flex-end"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="round blue" id="dAdd" aria-label="Add term deposit" style="color:var(--blue-text);justify-content:flex-end"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <p class="figure num" id="dTotal" style="margin-top:10px"></p>
       <p class="small muted" id="dAbout" style="margin-top:6px"></p>
@@ -232,7 +232,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <button class="main-btn button" id="updateBtn"></button>
       <nav class="tabbar" aria-label="Tabs">
         <button class="tabbtn tab" data-tab="overview" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 16v-4M10 16V8M14 16v-6M18 16V5"/></svg>Overview</button>
-        <button class="tabbtn tab" data-tab="deposits"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Deposits</button>
+        <button class="tabbtn tab" data-tab="deposits"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Term deposits</button>
         <button class="tabbtn tab" data-tab="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
       </nav>
     </div>
@@ -266,7 +266,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <p class="caption label" style="margin-bottom:2px">Type</p>
       <div class="list" id="addType">
         <label class="radio body"><span>Cash</span><input type="radio" name="atype" value="cash"></label>
-        <label class="radio body"><span>Fixed deposit</span><input type="radio" name="atype" value="fixed"></label>
+        <label class="radio body"><span>Term deposit</span><input type="radio" name="atype" value="fixed"></label>
         <label class="radio body"><span>Invested</span><input type="radio" name="atype" value="invest"></label>
       </div>
       <p class="overline" style="margin:20px 0 2px;color:var(--muted)" id="addDetailHead">Now</p>
@@ -366,8 +366,8 @@ const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 const PLUS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const UP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const DOWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
-const TYPE_NAME = { cash: 'Cash', fixed: 'Fixed deposits', invest: 'Invested' };
-const TYPE_ONE = { cash: 'Cash', fixed: 'Fixed deposit', invest: 'Invested' };
+const TYPE_NAME = { cash: 'Cash', fixed: 'Term deposits', invest: 'Invested' };
+const TYPE_ONE = { cash: 'Cash', fixed: 'Term deposit', invest: 'Invested' };
 const REGION = { eu: { name: 'Europe', cur: 'EUR', sign: '€' }, kr: { name: 'Korea', cur: 'KRW', sign: '₩' } };
 
 /* ---------- dates ---------- */
@@ -613,7 +613,7 @@ function renderUpdate() {
     let html = `<div class="group-head"><span class="overline">${REGION[r].name} · ${REGION[r].sign}</span><button class="add-link caption" data-add="${r}">${PLUS}Add account</button></div><div class="list">${rows(flex)}`;
     if (fixed.length) {
       if (upd.showFixed) html += rows(fixed);
-      else html += `<button class="row small muted" data-showfixed="1"><span>${fixed.length} fixed deposit${fixed.length > 1 ? 's' : ''}, no change</span>${CHEV}</button>`;
+      else html += `<button class="row small muted" data-showfixed="1"><span>${fixed.length} term deposit${fixed.length > 1 ? 's' : ''}, no change</span>${CHEV}</button>`;
     }
     if (!list.length) html += `<p class="empty small">No accounts in ${REGION[r].name} yet.</p>`;
     return html + '</div>';
@@ -750,7 +750,7 @@ function renderDeposits() {
   const curs = new Set(all.map(curOf)), single = curs.size === 1 ? [...curs][0] : 'EUR';
   const total = all.reduce((s, a) => s + conv(valueIn(a, tm), curOf(a), single, r), 0);
   const interest = all.filter((a) => !a.maturity || a.maturity > today()).reduce((s, a) => s + conv(interestOf(a), curOf(a), single, r), 0);
-  $('dCount').textContent = all.length ? `${all.length} fixed deposit${all.length > 1 ? 's' : ''}` : 'Fixed deposits';
+  $('dCount').textContent = all.length ? `${all.length} term deposit${all.length > 1 ? 's' : ''}` : 'Term deposits';
   $('dTotal').textContent = money(total, single);
   $('dAbout').textContent = single === 'KRW' ? `About ${money(conv(total, 'KRW', 'EUR', r), 'EUR')} today` : '';
   $('dInterest').textContent = interest > 0 ? `${money(interest, single)} interest to come, before tax` : '';
@@ -764,7 +764,7 @@ function renderDeposits() {
         const d = a.maturity ? daysUntil(a.maturity) : null;
         return `<button class="row" data-acc="${a.id}" style="min-height:62px"><span class="two"><span class="body">${esc(a.name)}</span><span class="caption muted num">${a.rate ? a.rate.toFixed(2) + '% · ' : ''}${money(valueIn(a, tm), curOf(a))}</span></span><span class="end"><span class="small">${a.maturity ? shortDay(a.maturity) : ''}</span><span class="caption ${d != null && d <= 60 ? 'blue' : 'muted'}" style="${d != null && d <= 60 ? 'font-weight:600' : ''}">${d == null ? 'Add a date' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}</span></span></button>`;
       }).join('') + '</div>';
-  }).join('') || (matured().length ? '' : '<p class="empty small" style="margin-top:24px">No fixed deposits yet. Add one with the plus button.</p>');
+  }).join('') || (matured().length ? '' : '<p class="empty small" style="margin-top:24px">No term deposits yet. Add one with the plus button.</p>');
 }
 $('dAdd').onclick = () => openAdd({ type: 'fixed', region: 'kr' });
 $('v-deposits').addEventListener('click', (e) => {
