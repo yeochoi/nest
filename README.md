@@ -6,4 +6,4 @@ Live at https://yeochoi.github.io/nest/. Open it in Safari and choose Add to Hom
 
 - Everything stays on the phone in local storage. Nothing about your money is in this repository. Settings has backup, restore and Excel export.
 - The won rate comes from the European Central Bank through the Frankfurter API.
-- `design-system/` holds the colours, type and rules.
+- `design-system/` is the one source for colours, type and rules. Edit `tokens.json` or `README.md` there, then run `node scripts/build-design-system.mjs` to rebuild `tokens.css` and the design system page. Settings opens that page in the app.

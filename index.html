@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="design-system/tokens.css?v=1">
+<link rel="stylesheet" href="design-system/tokens.css?v=2">
 <style>
 /* Colours, type and sizes come from design-system/tokens.css. Only layout lives here. */
 :root { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); }
@@ -139,6 +139,7 @@ body:not(.on-overview) #updateBtn { display: none; }
 .radio input { width: 20px; height: 20px; accent-color: var(--primary); margin: 0; flex-shrink: 0; }
 .danger { all: unset; box-sizing: border-box; width: 100%; height: 44px; margin-top: 14px; display: flex; align-items: center; justify-content: center; color: var(--red-text); cursor: pointer; }
 .center { text-align: center; }
+.ds-frame { flex-grow: 1; width: 100%; border: 0; background: var(--bg); }
 
 .toast { position: fixed; left: 50%; bottom: calc(var(--sb) + 130px); transform: translate(-50%, 20px); background: var(--ink); color: #FFFFFF; padding: 12px 18px; border-radius: 999px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 30; white-space: nowrap; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
@@ -223,6 +224,9 @@ body:not(.on-overview) #updateBtn { display: none; }
       <div class="list" style="margin-top:4px">
         <button class="row" id="editAccounts"><span class="body">Edit accounts</span><span class="small muted" id="accCount"></span></button>
         <div class="row static"><span class="body">Won rate</span><span class="small muted num" id="rateText"></span></div>
+      </div>
+      <div class="list" style="margin-top:28px">
+        <button class="row" id="openDs"><span class="body">Design system</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
   </section>
@@ -344,6 +348,15 @@ body:not(.on-overview) #updateBtn { display: none; }
       <p class="caption muted center" style="margin-top:28px">Moving money between accounts is not counted as saving.</p>
       <button class="main-btn button" id="matDone" style="margin-top:10px">Done</button>
     </div></div>
+  </div>
+</div>
+
+<!-- Design system -->
+<div class="sheet-wrap" id="dsSheet" role="dialog" aria-modal="true" aria-label="Design system">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head" style="padding-bottom:10px"><span class="button">Design system</span><button class="text-btn blue body" id="dsClose">Done</button></div>
+    <iframe class="ds-frame" id="dsFrame" title="Nest design system"></iframe>
   </div>
 </div>
 
@@ -484,7 +497,7 @@ document.querySelectorAll('.tabbtn').forEach((b) => (b.onclick = () => showTab(b
 
 /* ---------- sheets ---------- */
 const openSheets = [];
-function open(id) { const w = $(id); w.style.zIndex = 10 + openSheets.length; w.classList.remove('leaving'); w.classList.add('on'); w.querySelector('.sheet-body').scrollTop = 0; openSheets.push(id); document.documentElement.classList.add('sheet-open'); }
+function open(id) { const w = $(id); w.style.zIndex = 10 + openSheets.length; w.classList.remove('leaving'); w.classList.add('on'); const sb = w.querySelector('.sheet-body'); if (sb) sb.scrollTop = 0; openSheets.push(id); document.documentElement.classList.add('sheet-open'); }
 function close(id) {
   const w = $(id); if (!w.classList.contains('on')) return;
   w.classList.add('leaving');
@@ -869,6 +882,9 @@ $('exportX').onclick = async () => {
   });
   X.writeFile(wb, `nest-${today()}.xlsx`);
 };
+
+$('openDs').onclick = () => { if (!$('dsFrame').src) $('dsFrame').src = 'design-system/index.html'; open('dsSheet'); };
+$('dsClose').onclick = () => close('dsSheet');
 
 /* ---------- start ---------- */
 function renderAll() { renderOverview(); renderDeposits(); renderSettings(); }

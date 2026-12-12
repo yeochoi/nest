@@ -1,4 +1,4 @@
-/* Nest design tokens. The one place for colours, type and sizes. */
+/* Nest, generated from tokens.json. Edit tokens.json, then run node scripts/build-design-system.mjs */
 :root {
   --bg: #F5F7FA;
   --surface: #FFFFFF;
@@ -12,7 +12,14 @@
   --line: #E3E8EF;
   --chip: #E9EDF3;
   --red-text: #B03A2E;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
   --gutter: 22px;
+  --radius-card: 18px;
+  --radius-pill: 999px;
+
   --size-button: 54px;
   --size-nav: 56px;
   --size-tab: 52px;
