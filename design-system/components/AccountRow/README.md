@@ -2,6 +2,6 @@
 
 One account on Accounts, under its group heading.
 
-- Name in `body`, the amount in its own currency on the right. When the chosen currency differs, about the same in `caption` under it.
+- Name in `body`, the amount in its own currency on the right. When the chosen currency differs, the same in that currency in `caption` under it.
 - A term deposit adds the rate and D-days under the name. Due within 60 days turns that line `blue-text` 600.
-- 60 tall. The group heading is a swatch, the group name in `overline` and its total in the chosen currency.
+- 60 tall. The group heading is a swatch, the group name in `heading` and its total in the chosen currency.

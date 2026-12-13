@@ -1,6 +1,7 @@
 # Change line
 
-The two lines under the total on Overview.
+The line under the big amount on Overview and on one account.
 
-- First line in `small` 500 with an arrow. `blue-text` when it grew, `red-text` when it shrank, always with more or less.
-- Second line in `caption` `muted` splits the change into what was saved and what the won rate did.
+- `small` 500 with an arrow, like ↑ €5,751 since Oct. `blue-text` when it grew, `red-text` when it shrank.
+- On Overview a tap shows a second line in `caption` that splits the change into what was saved and what the won rate did.
+- Term deposits have no change line. Their amount does not move until they mature.

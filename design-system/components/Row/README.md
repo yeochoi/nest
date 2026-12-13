@@ -1,0 +1,8 @@
+# Row
+
+The one row every list uses, on every screen and sheet.
+
+- Left, a name in `body` with an optional second line in `caption`. Right, an amount in `body` with an optional second line in `caption`.
+- 60 tall with two lines, rows split by a 1px `line` hairline. No cards, no fills.
+- The second line is `muted`. It turns `blue-text` only for due within 60 days, matured or a change up, and `red-text` for a change down.
+- In the monthly update the right side is an input with the currency sign right next to the number, and a changed amount shows was and the old amount on the left.

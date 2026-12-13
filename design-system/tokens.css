@@ -14,8 +14,8 @@
   --red-text: #B03A2E;
   --chart-1: #1F3A8A;
   --chart-2: #3B63D6;
-  --chart-3: #8FA9EE;
-  --chart-4: #C9D6F7;
+  --chart-3: #7896E6;
+  --chart-4: #AFC0F0;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
@@ -31,13 +31,11 @@
   --size-line: 3px;
   --font-sans: Outfit, -apple-system, system-ui, sans-serif;
 }
-.amount { font-family: var(--font-sans); font-size: 56px; line-height: 62px; font-weight: 300; letter-spacing: -1.1px; }
-.figure { font-family: var(--font-sans); font-size: 48px; line-height: 56px; font-weight: 300; letter-spacing: -1px; }
-.title { font-family: var(--font-sans); font-size: 34px; line-height: 42px; font-weight: 400; letter-spacing: -0.3px; }
+.figure { font-family: var(--font-sans); font-size: 48px; line-height: 54px; font-weight: 300; letter-spacing: -1px; }
+.title { font-family: var(--font-sans); font-size: 28px; line-height: 34px; font-weight: 600; }
 .heading { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-weight: 600; }
 .button { font-family: var(--font-sans); font-size: 17px; line-height: 22px; font-weight: 600; }
 .body { font-family: var(--font-sans); font-size: 17px; line-height: 22px; font-weight: 400; }
 .small { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 400; }
 .caption { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
-.overline { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
 .tab { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 400; }
