@@ -151,6 +151,9 @@ body:not(.on-overview) #updateBtn { display: none; }
 .sheet-title { font-size: 17px; line-height: 22px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 .add-row .body { display: flex; align-items: center; gap: 8px; }
 .add-row svg { flex-shrink: 0; }
+.year-btn { all: unset; display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -9px 0; cursor: pointer; }
+.year-btn:disabled { cursor: default; }
+.year-btn:disabled svg { display: none; }
 .mix-head { margin-top: 32px; display: flex; justify-content: flex-end; }
 .mix-head .toggle { margin: -9px 0; }
 .text-btn:disabled { color: var(--quiet); cursor: default; }
@@ -234,11 +237,10 @@ body:not(.on-overview) #updateBtn { display: none; }
       <p class="meta" style="margin-top:4px">After tax, company and AOW</p>
       <p class="figure num" id="penValue" style="margin-top:18px"></p>
       <p class="small" id="penChange" style="margin-top:8px"></p>
-      <h2 class="sec heading" id="penYear"></h2>
+      <h2 class="sec heading"><button class="year-btn" id="penYearBtn" aria-label="Choose year"><span id="penYear"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
       <div class="trend"><svg id="penSvg" role="img"></svg></div>
       <div class="trend-months tab" id="penMonths"></div>
-      <h2 class="sec heading">Changes</h2>
-      <div class="list" id="penHist"></div>
+      <div class="list" id="penHist" style="margin-top:16px"></div>
     </div>
   </section>
 
@@ -287,7 +289,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <h2 class="sec heading">About</h2>
       <div class="list">
         <button class="row" id="openDs"><span class="body">Design system</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="row static"><span class="body">Version</span><span class="body muted">7</span></div>
+        <div class="row static"><span class="body">Version</span><span class="body muted">8</span></div>
       </div>
     </div>
   </section>
@@ -710,23 +712,28 @@ function renderPension() {
 $('oPension').onclick = () => { if (viewMonth) openPensionView(); };
 /* ---------- pension a month ---------- */
 // Pension is entered only when it moves, so each month shows the last amount entered. The line steps instead of sloping.
-function openPensionView() { renderPensionView(); showView('pension'); document.body.classList.remove('on-overview'); }
+// One year at a time, so the line stays readable however many years there are. The Years list picks the year.
+let penSel = null;
+function openPensionView() { penSel = null; renderPensionView(); showView('pension'); document.body.classList.remove('on-overview'); }
 function renderPensionView() {
-  const tm = thisMonth(), ref = viewMonth || tm, y = ref.slice(0, 4);
+  const tm = thisMonth(), ref = viewMonth || tm, ry = ref.slice(0, 4);
   const now = pensionIn(ref); if (!now) return;
-  $('penValue').textContent = money(now.v, 'EUR');
-  const changes = Object.keys(state.months).filter((k) => state.months[k].pension != null).sort()
+  const changes = Object.keys(state.months).filter((k) => k <= ref && state.months[k].pension != null).sort()
     .map((k) => ({ m: k, v: state.months[k].pension, before: pensionIn(addMonths(k, -1)) }))
     .filter((c) => !c.before || Math.round(c.before.v) !== Math.round(c.v));
-  const start = pensionIn(`${y}-01`) || changes.find((c) => c.m.startsWith(y));
-  const startM = start ? (start.m < `${y}-01` ? `${y}-01` : start.m) : null;
-  const d = start ? now.v - start.v : 0;
+  const startOfYear = (y) => pensionIn(`${+y - 1}-12`) || changes.find((c) => c.m.startsWith(y));
+  const endOfYear = (y) => pensionIn(y === ry ? ref : `${y}-12`);
+  // Top. The amount now and how much it grew this year.
+  $('penValue').textContent = money(now.v, 'EUR');
+  const s0 = startOfYear(ry), d = s0 ? now.v - s0.v : 0;
   $('penChange').className = 'small ' + (Math.round(d) === 0 ? 'muted' : d > 0 ? 'ink' : 'red');
-  $('penChange').textContent = !start || Math.round(d) === 0 ? `No change in ${y}` : `${d > 0 ? '↑' : '↓'} ${money(Math.abs(d), 'EUR')} since ${monthName(startM)}`;
-  // Year chart
-  const keys = Array.from({ length: 12 }, (_, i) => `${y}-${pad2(i + 1)}`);
-  const last = ref < tm ? ref : tm;
-  const vals = keys.map((k) => { const p = k <= last ? pensionIn(k) : null; return p ? p.v : null; });
+  $('penChange').textContent = Math.round(d) === 0 ? `No change in ${ry}` : `${d > 0 ? '↑' : '↓'} ${money(Math.abs(d), 'EUR')} this year`;
+  const years = []; for (let y = +changes[0].m.slice(0, 4); y <= +ry; y++) years.push(String(y));
+  if (!penSel || !years.includes(penSel)) penSel = ry;
+  $('penYearBtn').disabled = years.length < 2;
+  // The chosen year, twelve months.
+  const y = penSel, keys = Array.from({ length: 12 }, (_, i) => `${y}-${pad2(i + 1)}`);
+  const vals = keys.map((k) => { const p = k <= ref ? pensionIn(k) : null; return p ? p.v : null; });
   const pts = vals.map((v, i) => (v == null ? null : { i, v })).filter(Boolean);
   $('penYear').textContent = y;
   const svg = $('penSvg');
@@ -749,12 +756,24 @@ function renderPensionView() {
     `<circle cx="${X(end.i).toFixed(1)}" cy="${Y(end.v).toFixed(1)}" r="5" fill="var(--primary)" stroke="var(--bg)" stroke-width="3"/>`;
   $('penMonths').innerHTML = keys.map((k, i) => (i % 2 === 0 || (end && i === end.i))
     ? `<span class="${end && i === end.i ? 'on' : ''}" style="left:${X(i).toFixed(1)}px">${monthName(k)}</span>` : '').join('');
-  // Every change, newest first
-  $('penHist').innerHTML = changes.slice().reverse().map((c) => {
+  // The chosen year's changes, newest first.
+  $('penHist').innerHTML = changes.filter((c) => c.m.startsWith(y)).reverse().map((c) => {
     const x = c.before ? c.v - c.before.v : null;
     const txt = x == null ? 'First entry' : `${x > 0 ? '+' : '−'}${money(Math.abs(x), 'EUR')}`;
-    return `<div class="row static"><span class="body">${monthLong(c.m)}</span>${right(money(c.v, 'EUR'), txt, '', x == null ? '' : x > 0 ? 'ink' : 'red')}</div>`;
-  }).join('');
+    return `<div class="row static"><span class="body">${monthFull(c.m)}</span>${right(money(c.v, 'EUR'), txt, '', x == null ? '' : x > 0 ? 'ink' : 'red')}</div>`;
+  }).join('') || `<p class="empty">No change in ${y}.</p>`;
+}
+// The year opens the same picker as the month on Overview, with each year's last amount.
+$('penYearBtn').onclick = () => { renderYearPicker(); open('pickSheet'); };
+function renderYearPicker() {
+  const ref = viewMonth || thisMonth(), ry = ref.slice(0, 4);
+  const ks = Object.keys(state.months).filter((k) => k <= ref && state.months[k].pension != null).sort();
+  const years = []; for (let y = +ks[0].slice(0, 4); y <= +ry; y++) years.push(String(y));
+  $('pickTitle').textContent = 'Choose year';
+  $('pickYears').innerHTML = '<div class="pick-grid" style="margin-top:32px">' + years.reverse().map((y) => {
+    const e = pensionIn(y === ry ? ref : `${y}-12`);
+    return `<button data-y="${y}" aria-pressed="${y === penSel}" aria-label="${y} ${e ? money(e.v, 'EUR') : ''}"><span class="small">${y}</span><span class="tab num">${e ? esc(money(e.v, 'EUR')) : ''}</span></button>`;
+  }).join('') + '</div>';
 }
 $('penBack').onclick = () => showTab('overview');
 
@@ -770,9 +789,14 @@ function renderPicker() {
       return `<button data-m="${k}" aria-pressed="${k === viewMonth}" ${has ? '' : 'disabled'} aria-label="${esc(monthLong(k) + (has ? ' ' + money(totalIn(k, cur), cur) : ', not saved'))}"><span class="small">${monthName(k)}</span><span class="tab num">${has ? esc(compact(totalIn(k, cur), cur)) : ''}</span></button>`;
     }).join('') + '</div>').join('');
 }
-$('oMonthBtn').onclick = () => { renderPicker(); open('pickSheet'); };
+$('oMonthBtn').onclick = () => { $('pickTitle').textContent = 'Choose month'; renderPicker(); open('pickSheet'); };
 $('pickClose').onclick = () => close('pickSheet');
-$('pickYears').onclick = (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { viewMonth = b.dataset.m; close('pickSheet'); renderOverview(); } };
+$('pickYears').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  close('pickSheet');
+  if (b.dataset.y) { penSel = b.dataset.y; renderPensionView(); return; }
+  viewMonth = b.dataset.m; renderOverview();
+};
 
 /* ---------- monthly update ---------- */
 let upd = null; // { m, values, showFixed, pension }

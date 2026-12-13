@@ -43,7 +43,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 
 - Pension savings is an account type for money locked until retirement, like DeGiro pension. It counts in the total and shows as its own slice in the donut.
 - Pension a month is the total from mijnpensioenoverzicht, company pension and AOW, after tax. It is an income, not a balance, so it never counts in the total.
-- It sits at the end of the monthly update, prefilled, and changes about every three months. Overview shows it last as one row, Pension a month, after tax, with the change since it last moved. Tapping it opens the pension screen. The amount, the change since January, a stepped line for the year, because the amount stays flat until it moves, and every change newest first. It is not an account, so Accounts does not list it.
+- It sits at the end of the monthly update, prefilled, and changes about every three months. Overview shows it last as one row, Pension a month, after tax, with the change since it last moved. Tapping it opens the pension screen. The amount and how much it grew this year, then one year at a time. The year over the line opens the same picker as the month on Overview, each year with its last amount. The line is stepped, because the amount stays flat until it moves, and under it are that year's changes, newest first. It is not an account, so Accounts does not list it.
 
 ## Color
 
