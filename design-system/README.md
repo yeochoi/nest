@@ -14,6 +14,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 
 - Plain words, sentence case, short. No colons, semicolons or dashes in UI text.
 - Euro and won. Every amount shows its sign. Totals are in euro unless the person switches to won.
+- Where it sits by country shows each country in its own currency, so Korea reads in won with about and the euro amount under it.
 - Changes read as €2,310 more than November or €400 less than October.
 - The why line reads €1,850 you saved and €460 from the won rate.
 - English only.
