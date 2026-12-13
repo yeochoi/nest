@@ -453,10 +453,13 @@ function setValue(m, id, v) { const rec = state.months[m] || (state.months[m] = 
 
 /* ---------- deposits ---------- */
 function startOf(a) { return a.start || (a.maturity ? (() => { const d = new Date(a.maturity + 'T12:00'); d.setFullYear(d.getFullYear() - 1); return isoDay(d); })() : today()); }
+const KR_TAX = 0.154;
 function interestOf(a, amount) {
   if (!a.rate || !a.maturity) return 0;
   const days = Math.max(0, (new Date(a.maturity + 'T12:00') - new Date(startOf(a) + 'T12:00')) / 86400000);
-  return (amount != null ? amount : valueIn(a, thisMonth())) * a.rate / 100 * days / 365;
+  const gross = (amount != null ? amount : valueIn(a, thisMonth())) * a.rate / 100 * days / 365;
+  // Korean deposit interest is always taxed at 15.4%, so show what actually arrives.
+  return a.region === 'kr' ? gross * (1 - KR_TAX) : gross;
 }
 const deposits = () => openIn(thisMonth()).filter((a) => a.type === 'fixed');
 const matured = () => deposits().filter((a) => a.maturity && a.maturity <= today()).sort((x, y) => x.maturity.localeCompare(y.maturity));
@@ -869,7 +872,7 @@ function renderAccount() {
     $('accLeft').textContent = d == null ? 'Add a date' : daysText(d);
     $('accLeft').className = 'meta ' + (d != null && d <= 60 ? 'blue' : '');
     $('accPayout').textContent = money(v + it, c);
-    $('accInterest').textContent = `+${money(it, c)} before tax`;
+    $('accInterest').textContent = `+${money(it, c)} ${a.region === 'kr' ? 'after tax' : 'before tax'}`;
   } else {
     const prevK = ms[1], pv = prevK ? valueIn(a, prevK) : null, dv = pv == null ? 0 : v - pv;
     $('accChange').hidden = pv == null;
