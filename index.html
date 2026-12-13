@@ -804,7 +804,7 @@ function renderDeposits() {
   $('dTotal').textContent = money(total, single);
   $('dAbout').textContent = single === 'KRW' ? `About ${money(conv(total, 'KRW', 'EUR', r), 'EUR')} today` : '';
   $('dInterest').textContent = interest > 0 ? `${money(interest, single)} interest to come, before tax` : '';
-  $('dMatured').innerHTML = matured().map((a) => `<div class="card-white"><span class="two" style="display:flex;flex-direction:column;gap:2px"><span class="body">${esc(a.name)} matured</span><span class="caption muted num">${shortDay(a.maturity)} · ${money(valueIn(a, tm) + interestOf(a), curOf(a))} with interest</span></span><button class="small-pill small" data-mat="${a.id}">Choose</button></div>`).join('');
+  $('dMatured').innerHTML = matured().map((a) => `<div class="card-white"><span class="two" style="display:flex;flex-direction:column;gap:2px"><span class="body">${esc(a.name)} matured</span><span class="caption muted num">${longDay(a.maturity)} · ${money(valueIn(a, tm) + interestOf(a), curOf(a))} with interest</span></span><button class="small-pill small" data-mat="${a.id}">Choose</button></div>`).join('');
   const up = upcoming(), years = {};
   up.forEach((a) => { const y = a.maturity ? a.maturity.slice(0, 4) : 'No date'; (years[y] = years[y] || []).push(a); });
   $('dYears').innerHTML = Object.keys(years).map((y, yi) => {
@@ -812,7 +812,7 @@ function renderDeposits() {
     return `<div class="year-head" style="${yi === 0 && !matured().length ? 'margin-top:28px' : ''}"><h2 class="heading">${esc(y)}</h2><span class="caption muted num">${money(sum, single)} matures</span></div><div class="list">` +
       list.map((a) => {
         const d = a.maturity ? daysUntil(a.maturity) : null;
-        return `<button class="row" data-acc="${a.id}" style="min-height:62px"><span class="two"><span class="body">${esc(a.name)}</span><span class="caption muted num">${a.rate ? a.rate.toFixed(2) + '% · ' : ''}${money(valueIn(a, tm), curOf(a))}</span></span><span class="end"><span class="small">${a.maturity ? shortDay(a.maturity) : ''}</span><span class="caption ${d != null && d <= 60 ? 'blue' : 'muted'}" style="${d != null && d <= 60 ? 'font-weight:600' : ''}">${d == null ? 'Add a date' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}</span></span></button>`;
+        return `<button class="row" data-acc="${a.id}" style="min-height:62px"><span class="two"><span class="body">${esc(a.name)}</span><span class="caption muted num">${a.rate ? a.rate.toFixed(2) + '% · ' : ''}${money(valueIn(a, tm), curOf(a))}</span></span><span class="end"><span class="small">${a.maturity ? longDay(a.maturity) : ''}</span><span class="caption ${d != null && d <= 60 ? 'blue' : 'muted'}" style="${d != null && d <= 60 ? 'font-weight:600' : ''}">${d == null ? 'Add a date' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}</span></span></button>`;
       }).join('') + '</div>';
   }).join('') || (matured().length ? '' : '<p class="empty small" style="margin-top:24px">No term deposits yet. Add one with the plus button.</p>');
 }
