@@ -7,7 +7,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 1. **One look a month.** Every screen answers one question. How much do I have, and did it really grow? The change line splits saving from the won rate so the answer is honest.
 2. **Change only what moved.** The monthly update starts from last month. Term deposits fold into one line because they rarely change.
 3. **Never lose history.** Accounts close, they are not deleted. Past months always stay as they were.
-4. **Minimal.** One cool background, no cards, pills or shadows. Space and type do the separating, thin lines split rows. The same direction as Penny, SaySay, Manna, Leave and Hum.
+4. **Minimal.** One cool background, no cards, pills or shadows. The one exception is Coming up on Overview, a plain `surface` block with no border or shadow, because it is an alert and not a balance. Never say the same thing twice on a screen. Space and type do the separating, thin lines split rows. The same direction as Penny, SaySay, Manna, Leave and Hum.
 5. **Blue for one thing.** `primary` fills only the main action, the trend line and the selected month. Blue text is always `blue-text`.
 6. **Few words.** Numbers, short labels and days left. A sentence only where it explains money, and then behind a tap, like the why line.
 7. **One rule everywhere.** Every screen uses the same title, section heading, row and toggle. A new screen is built from these, never a new style.
@@ -19,7 +19,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 - By country, the legend and group totals show the big amount in the chosen currency, with the country's own currency in small text under it when it differs.
 - Changes read as ↑ €2,310 since Nov or ↓ ₩400,000 since Oct.
 - The why line says what was saved and what the rate did, like €6,013 saved, €262 less from the won rate.
-- The interface is in English, with dates like 29 Jan 2027 and months like Dec. Days left read as 47 days.
+- The interface is in English, with dates like 29 Jan 2027 and months like Dec. Days left read as D-47, D-day on the day, Matured after.
 - Short amounts follow the currency, not the interface. Euro in k and M, like €186k. Won in 만 and 억, like ₩2.76억, because that is how won is read.
 
 ## Months
@@ -34,14 +34,14 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 
 - A term deposit has an amount, a rate and a maturity date with the year.
 - Accounts lists them first under Term deposits, soonest first, with the rate and D-days.
-- Due within 60 days shows in `blue-text`, and Overview lists each one under Coming up, name and amount on the left, days left and the date on the right.
-- One term deposit shows its term, not a monthly history. Its amount does not move until it matures.
+- Due within 60 days shows in `blue-text`, and Overview lists each one in the Coming up block under the total, name and amount on the left, days left and the date on the right.
+- One term deposit shows Starts, Matures, Rate, Interest and At maturity, with no heading and no line under the name. Korean interest is shown after the 15.4% tax, European before tax. It shows no monthly history. Its amount does not move until it matures.
 - A matured deposit asks what happened. Renewed, Moved into another account, or Closed. Moving is not counted as saving.
 
 ## Pension
 
 - Pension savings is an account type for money locked until retirement, like DeGiro pension. It counts in the total and shows as its own slice in the donut.
-- Pension a month is the total from mijnpensioenoverzicht, company pension and AOW, before tax. It is an income, not a balance, so it never counts in the total.
+- Pension a month is the total from mijnpensioenoverzicht, company pension and AOW, after tax. It is an income, not a balance, so it never counts in the total.
 - It sits at the end of the monthly update, prefilled, and changes about every three months. Overview shows it last, under its own Pension heading, with the change since it last moved. It is not an account, so Accounts does not list it.
 
 ## Color

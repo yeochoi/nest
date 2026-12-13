@@ -92,6 +92,8 @@ html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93);
 .donut { width: 168px; height: 168px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
 .donut-hole { width: 132px; height: 132px; border-radius: 999px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 28px; font-weight: 300; }
 #oLegend { margin-top: 16px; }
+.soon { margin-top: 24px; padding: 12px 16px 4px; background: var(--surface); border-radius: var(--radius-card); }
+.soon .row { min-height: 56px; }
 
 /* Accounts */
 .icon-btn { all: unset; width: 44px; height: 44px; display: flex; align-items: center; justify-content: flex-end; color: var(--blue-text); cursor: pointer; }
@@ -175,8 +177,8 @@ body:not(.on-overview) #updateBtn { display: none; }
         <p class="heading" style="margin-top:28px">Nothing saved yet</p>
         <p class="small muted" style="margin-top:6px">Add an account, or restore a backup in Settings.</p>
       </div>
-      <div id="oSoonSec" hidden>
-        <h2 class="sec heading">Coming up</h2>
+      <div id="oSoonSec" class="soon" hidden>
+        <p class="caption muted">Coming up</p>
         <div class="list" id="oSoon"></div>
       </div>
       <div id="oTrend">
@@ -186,12 +188,12 @@ body:not(.on-overview) #updateBtn { display: none; }
       </div>
       <div id="oMix">
         <h2 class="sec heading">Mix<span class="toggle split-tg" role="group" aria-label="Group by"><button data-k="type">Type</button><button data-k="country">Country</button></span></h2>
-        <div class="donut-wrap"><div class="donut" id="oDonut" role="img"><div class="donut-hole num" id="oDonutTotal"></div></div></div>
+        <div class="donut-wrap"><div class="donut" id="oDonut" role="img"><div class="donut-hole"></div></div></div>
         <div class="list" id="oLegend"></div>
       </div>
       <div id="oPensionSec" hidden>
         <h2 class="sec heading">Pension</h2>
-        <div class="list"><button class="row" id="oPension"><span class="l"><span class="body">Expected a month</span><span class="meta">Company and AOW, after tax</span></span><span class="r"><span class="body num" id="oPensionAmt"></span><span class="meta num" id="oPensionChg"></span></span></button></div>
+        <div class="list"><button class="row" id="oPension"><span class="l"><span class="body">Expected a month</span><span class="meta">After tax</span></span><span class="r"><span class="body num" id="oPensionAmt"></span><span class="meta num" id="oPensionChg"></span></span></button></div>
       </div>
     </div>
   </section>
@@ -203,7 +205,7 @@ body:not(.on-overview) #updateBtn { display: none; }
         <h1 class="title">Accounts</h1>
         <button class="icon-btn" id="aAdd" aria-label="Add account"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
-      <div class="sub-row"><span class="meta num" id="aSummary"></span><span class="toggle split-tg" role="group" aria-label="Group by"><button data-k="type">Type</button><button data-k="country">Country</button></span></div>
+      <div class="sub-row"><span></span><span class="toggle split-tg" role="group" aria-label="Group by"><button data-k="type">Type</button><button data-k="country">Country</button></span></div>
       <div id="aGroups"></div>
       <div id="aClosed"></div>
     </div>
@@ -218,21 +220,17 @@ body:not(.on-overview) #updateBtn { display: none; }
       <p class="figure num" id="accValue" style="margin-top:18px"></p>
       <p class="small" id="accChange" style="margin-top:8px;font-weight:500"></p>
       <div id="accTermSec">
-        <h2 class="sec heading">Term</h2>
-        <div class="list">
+        <div class="list" style="margin-top:28px">
+          <label class="row"><span class="body">Starts</span><span class="body date-text" data-for="accStart"></span><input class="date-over" id="accStart" type="date" aria-label="Start date"></label>
           <label class="row"><span class="body">Matures</span><span class="r"><span class="body date-text" data-for="accMature"></span><span class="meta" id="accLeft"></span></span><input class="date-over" id="accMature" type="date" aria-label="Maturity date"></label>
           <label class="row"><span class="body">Rate</span><input class="text" id="accRate" inputmode="decimal" autocomplete="off" aria-label="Rate"></label>
-          <div class="row static"><span class="body">At maturity</span><span class="r"><span class="body num" id="accPayout"></span><span class="meta num" id="accInterest"></span></span></div>
+          <div class="row static"><span class="l"><span class="body">Interest</span><span class="meta" id="accTax"></span></span><span class="body num" id="accInterest"></span></div>
+          <div class="row static"><span class="body">At maturity</span><span class="body num" id="accPayout"></span></div>
         </div>
       </div>
       <div id="accHistSec">
         <h2 class="sec heading">History</h2>
         <div class="list" id="accHist"></div>
-      </div>
-      <h2 class="sec heading">Details</h2>
-      <div class="list">
-        <label class="row"><span class="body">Type</span><select id="accType" aria-label="Type"><option value="cash">Cash</option><option value="fixed">Term deposit</option><option value="invest">Investment</option><option value="pension">Pension savings</option></select></label>
-        <div class="row static"><span class="body">Country</span><span class="body muted" id="accCountry"></span></div>
       </div>
       <div class="list actions">
         <button class="row" id="accClose"><span class="l"><span class="body blue" id="accCloseText"></span><span class="meta" id="accCloseNote"></span></span></button>
@@ -398,7 +396,7 @@ const shortDay = (iso) => `${+iso.slice(8)} ${monthName(iso.slice(0, 7))}`;
 const longDay = (iso) => `${shortDay(iso)} ${iso.slice(0, 4)}`;
 function daysUntil(iso) { const a = new Date(today() + 'T12:00'), b = new Date(iso + 'T12:00'); return Math.round((b - a) / 86400000); }
 function addYear(iso) { const d = new Date(iso + 'T12:00'); d.setFullYear(d.getFullYear() + 1); return isoDay(d); }
-const daysText = (d) => (d < 0 ? 'Matured' : d === 0 ? 'Today' : d === 1 ? '1 day' : `${d} days`);
+const daysText = (d) => (d < 0 ? 'Matured' : d === 0 ? 'D-day' : `D-${d}`);
 
 /* ---------- state ---------- */
 function blank() { return { v: 1, accounts: [], months: {}, settings: { cur: 'EUR', askBackup: true, lastBackup: null, rate: null, rateDate: null }, imported: null }; }
@@ -662,7 +660,6 @@ function renderMix() {
     if (gap) stops.push(`var(--bg) ${(e - gap).toFixed(2)}deg ${e.toFixed(2)}deg`);
   });
   $('oDonut').style.background = parts.length ? `conic-gradient(${stops.join(', ')})` : 'var(--track)';
-  $('oDonutTotal').textContent = compact(totalIn(viewMonth, cur), cur);
   const pct = (v) => { const p = v / total * 100; return p > 0 && p < 1 ? '<1%' : `${Math.round(p)}%`; };
   $('oDonut').setAttribute('aria-label', parts.map((g) => `${g.name} ${pct(g.v)}`).join(', '));
   $('oLegend').innerHTML = parts.map((g) => {
@@ -826,7 +823,6 @@ function accRow(a, m, opts) {
 function renderAccountsTab() {
   syncSplit();
   const tm = thisMonth(), cur = state.settings.cur, live = openIn(tm), r = rateFor(tm);
-  $('aSummary').textContent = live.length ? `${live.length} open · ${money(totalIn(tm, cur), cur)}` : '';
   const html = GROUPS[split].map((g) => {
     const list = live.filter(g.f).sort((x, y) => x.type === 'fixed' && y.type === 'fixed'
       ? (x.maturity || '9').localeCompare(y.maturity || '9')
@@ -862,8 +858,8 @@ function renderAccount() {
   const v = valueIn(a, lastOpen);
   $('accValue').textContent = money(v, c);
   $('accValue').style.fontSize = $('accValue').textContent.length > 12 ? '38px' : $('accValue').textContent.length > 10 ? '42px' : '';
-  $('accSub').textContent = `${TYPE_ONE[a.type]} · ${REGION[a.region].name} · since ${monthShort(a.opened)}` + (closedNow ? ` · closed ${monthShort(a.closed)}` : '');
-  $('accCountry').textContent = `${REGION[a.region].name} · ${REGION[a.region].sign}`;
+  $('accSub').textContent = fixed && !closedNow ? '' : `Since ${monthShort(a.opened)}` + (closedNow ? ` · closed ${monthShort(a.closed)}` : '');
+  $('accSub').hidden = !$('accSub').textContent;
   $('accTermSec').hidden = !fixed; $('accHistSec').hidden = fixed;
   const ms = savedMonths().filter((k) => isOpen(a, k) && k <= lastOpen).reverse();
   if (fixed) {
@@ -872,7 +868,8 @@ function renderAccount() {
     $('accLeft').textContent = d == null ? 'Add a date' : daysText(d);
     $('accLeft').className = 'meta ' + (d != null && d <= 60 ? 'blue' : '');
     $('accPayout').textContent = money(v + it, c);
-    $('accInterest').textContent = `+${money(it, c)} ${a.region === 'kr' ? 'after tax' : 'before tax'}`;
+    $('accInterest').textContent = `+${money(it, c)}`;
+    $('accTax').textContent = a.region === 'kr' ? 'After tax' : 'Before tax';
   } else {
     const prevK = ms[1], pv = prevK ? valueIn(a, prevK) : null, dv = pv == null ? 0 : v - pv;
     $('accChange').hidden = pv == null;
@@ -885,8 +882,7 @@ function renderAccount() {
       return `<div class="row static"><span class="body">${monthLong(k)}</span>${right(money(val, c), txt, '', cls)}</div>`;
     }).join('') || '<p class="empty">No saved months yet.</p>';
   }
-  $('accType').value = a.type;
-  $('accRate').value = a.rate ? a.rate + '%' : ''; $('accMature').value = a.maturity || ''; syncDates();
+  $('accRate').value = a.rate ? a.rate + '%' : ''; $('accMature').value = a.maturity || ''; $('accStart').value = a.maturity ? startOf(a) : ''; syncDates();
   $('accCloseText').textContent = closedNow ? 'Reopen account' : 'Close account';
   $('accCloseNote').textContent = closedNow ? `It shows again from ${monthFull(tm)}.` : 'It leaves the list. Its history stays.';
 }
@@ -894,12 +890,7 @@ $('accBack').onclick = () => { $('accName').blur(); showTab('accounts'); };
 $('accName').onchange = () => { const a = acc(accId), n = $('accName').value.trim(); if (a && n) { a.name = n; save(); renderAll(); } };
 $('accRate').onchange = () => { const a = acc(accId); if (a) { a.rate = parseNum($('accRate').value) || 0; save(); renderAll(); } };
 $('accMature').onchange = () => { const a = acc(accId); if (a && $('accMature').value) { a.maturity = $('accMature').value; save(); renderAll(); } };
-$('accType').onchange = () => {
-  const a = acc(accId); if (!a) return;
-  a.type = $('accType').value;
-  if (a.type === 'fixed' && !a.maturity) { a.maturity = addYear(today()); a.rate = a.rate || 0; }
-  save(); renderAll(); toast(`${a.name} is now ${TYPE_ONE[a.type].toLowerCase()}`);
-};
+$('accStart').onchange = () => { const a = acc(accId); if (a && $('accStart').value) { a.start = $('accStart').value; save(); renderAll(); } };
 $('accClose').onclick = () => {
   const a = acc(accId), tm = thisMonth(); if (!a) return;
   if (a.closed && a.closed <= tm) { a.closed = null; toast(`${a.name} reopened`); }
