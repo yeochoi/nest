@@ -426,7 +426,7 @@ function money(n, cur, sign) {
   return (sign && n < 0 ? '−' : '') + s + v;
 }
 function compact(n, cur) {
-  if (cur === 'KRW') return n >= 1e9 ? `₩${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `₩${Math.round(n / 1e6)}M` : `₩${Math.round(n / 1000)}k`;
+  if (cur === 'KRW') return n >= 1e8 ? `₩${(n / 1e8).toFixed(n >= 1e10 ? 0 : 2)}억` : `₩${Math.round(n / 1e4).toLocaleString('en-GB')}만`;
   return n >= 1e6 ? `€${(n / 1e6).toFixed(2)}M` : `€${Math.round(n / 1000)}k`;
 }
 function parseNum(s) { const v = parseFloat(String(s).replace(/[^\d.\-]/g, '')); return isNaN(v) ? null : v; }

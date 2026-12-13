@@ -20,6 +20,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 - Changes read as ↑ €2,310 since Nov or ↓ ₩400,000 since Oct.
 - The why line says what was saved and what the rate did, like €6,013 saved, €262 less from the won rate.
 - The interface is in English, with dates like 29 Jan 2027 and months like Dec. Days left read as 47 days.
+- Short amounts follow the currency, not the interface. Euro in k and M, like €186k. Won in 만 and 억, like ₩2.76억, because that is how won is read.
 
 ## Months
 
