@@ -8,9 +8,10 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 2. **Change only what moved.** The monthly update starts from last month. Term deposits fold into one line because they rarely change.
 3. **Never lose history.** Accounts close, they are not deleted. Past months always stay as they were.
 4. **Minimal.** One cool background, no cards, pills or shadows. The one exception is Coming up on Overview, a plain `surface` block with no border or shadow, because it is an alert and not a balance. Never say the same thing twice on a screen. Space and type do the separating, thin lines split rows. The same direction as Penny, SaySay, Manna, Leave and Hum.
-5. **Blue for one thing.** `primary` fills only the main action, the trend line and the selected month. Blue text is always `blue-text`.
+5. **Blue means tap, or due soon.** Blue text marks only what you can tap, like Save, Add account, Back and the selected tab, and the days left on a term deposit due within 60 days. Only the days turn blue, never the rate next to them. `primary` fills only the main action, the trend line and the selected month.
 6. **Few words.** Numbers, short labels and days left. A sentence only where it explains money, and then behind a tap, like the why line.
 7. **One rule everywhere.** Every screen uses the same title, section heading, row and toggle. A new screen is built from these, never a new style.
+8. **Bold only for titles.** The page title, section headings with their totals, and the sheet title are semibold. Everything else is regular, amounts and Save included. What matters is shown by ink against grey, never by weight.
 
 ## Content
 
@@ -42,7 +43,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 
 - Pension savings is an account type for money locked until retirement, like DeGiro pension. It counts in the total and shows as its own slice in the donut.
 - Pension a month is the total from mijnpensioenoverzicht, company pension and AOW, after tax. It is an income, not a balance, so it never counts in the total.
-- It sits at the end of the monthly update, prefilled, and changes about every three months. Overview shows it last, under its own Pension heading, with the change since it last moved. It is not an account, so Accounts does not list it.
+- It sits at the end of the monthly update, prefilled, and changes about every three months. Overview shows it last as one row, Pension a month, after tax, with the change since it last moved. It is not an account, so Accounts does not list it.
 
 ## Color
 
@@ -52,7 +53,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 | Text | `ink`, `muted`, `quiet` | Names and amounts, labels, the dashed line to a month not entered |
 | Action | `primary`, `on-primary` | The one main button, the trend line, the selected month, switches |
 | Chart | `chart-1` to `chart-4` | Donut slices and their swatches, by type or by country |
-| More | `blue-text` | More than before, changed amounts, links, the selected tab |
+| Action | `blue-text` | Things you can tap, the selected tab, days left when due within 60 days |
 | Less | `red-text` | Less than before, money lost to the rate, Delete |
 
 Rules
@@ -72,7 +73,7 @@ One typeface, Outfit, from Google Fonts. Four steps carry every screen, each cle
 | `body` | 17 | Regular | The first line of every row |
 | `small` | 15 | Regular | The change line, toggles, Add |
 | `caption` | 13 | Regular | The second line of every row |
-| `button` | 17 | Semibold | The main button and Done or Save |
+| `button` | 17 | Regular | The main button and Done or Save |
 | `tab` | 11 | Regular | Tabs, chart months, picker totals |
 
 Rules
@@ -84,13 +85,14 @@ Rules
 
 - 22 side margin on every screen.
 - Every screen starts the same. The title on the left in `title`, one control on the right. Overview's title is the month and opens the picker.
-- Sections start with a section heading, 40 above it, and stick while their list scrolls.
+- Sections start with a section heading, 32 above it. On Accounts and in sheets it sticks while its list scrolls. A group total sits on the heading line in the same style. Overview has no Mix or Pension heading, the donut and its legend speak for themselves.
+- Sheets have one top bar, Cancel or Later on the left, the title in the middle in 17 semibold, Save or Done on the right. In the monthly update Add account is the last row of each country, changed amounts are ink and unchanged ones grey.
 - Lists sit straight on `bg`, rows split by 1px `line` hairlines. Every row is the same row, name left and amount right, each with an optional second line.
 - The main button sits full width just above the tab bar, on Overview only.
 
 ## Navigation
 
-- Three tabs, Overview, Accounts and Settings, in a flat full width bar on `bg`. The selected tab is `blue-text` and semibold, with no fill.
+- Three tabs, Overview, Accounts and Settings, in a flat full width bar on `bg`. The selected tab is `blue-text`, regular weight, with no fill.
 - The main button acts on the month on screen. Update December, Edit December, or Edit Mar 2025.
 - One account opens as a page with a back link, never a sheet on a sheet.
 - Sheets slide up and the page steps back behind them, like iOS. Their top bar is two words, Cancel and Save, Later and Done.
