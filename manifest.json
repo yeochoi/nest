@@ -1,7 +1,7 @@
 {
   "name": "Nest",
   "short_name": "Nest",
-  "description": "Everything you have, in one place",
+  "description": "가진 모든 것을 한곳에",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

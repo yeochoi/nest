@@ -17,7 +17,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 - Where it sits by country shows each country in its own currency, so Korea reads in won with about and the euro amount under it.
 - Changes read as €2,310 more than November or €400 less than October.
 - The why line reads €1,850 you saved and €460 from the won rate.
-- English only.
+- The interface is in Korean, with dates like 2027년 1월 29일 and months like 12월. Examples in this guide are in English. The design system itself stays in English.
 
 ## Months
 
