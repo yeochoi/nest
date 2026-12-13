@@ -817,7 +817,7 @@ function renderDeposits() {
   $('dCount').textContent = all.length ? `정기예금 ${all.length}개` : '정기예금';
   $('dTotal').textContent = money(total, single);
   $('dAbout').textContent = single === 'KRW' ? `오늘 기준 약 ${money(conv(total, 'KRW', 'EUR', r), 'EUR')}` : '';
-  $('dInterest').textContent = interest > 0 ? `만기까지 받을 이자 ${money(interest, single)}, 세전` : '';
+  $('dInterest').textContent = interest > 0 ? `만기까지 받을 이자 ${money(interest, single)} (세전)` : '';
   $('dMatured').innerHTML = matured().map((a) => `<div class="card-white"><span class="two" style="display:flex;flex-direction:column;gap:2px"><span class="body">${esc(a.name)} 만기됨</span><span class="caption muted num">${longDay(a.maturity)} · 이자 포함 ${money(valueIn(a, tm) + interestOf(a), curOf(a))}</span></span><button class="small-pill small" data-mat="${a.id}">선택</button></div>`).join('');
   const up = upcoming(), years = {};
   up.forEach((a) => { const y = a.maturity ? a.maturity.slice(0, 4) + '년' : '날짜 없음'; (years[y] = years[y] || []).push(a); });
