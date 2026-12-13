@@ -23,7 +23,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 
 - A month is a snapshot. Its amounts are what each account held when it was updated.
 - An account not changed in a month keeps the amount from before.
-- Overview shows the latest month that was saved, with Updated and the date under it. Months from the old sheet read From your old sheet.
+- Overview shows the latest month that was saved, with Updated and the date under it.
 - The won rate is the ECB rate on the day a month is saved, kept with that month so past months never move.
 
 ## Term deposits

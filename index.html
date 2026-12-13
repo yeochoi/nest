@@ -547,7 +547,7 @@ function renderOverview() {
   $('oPrev').disabled = i <= 0; $('oNext').disabled = i >= months.length - 1;
   $('oMonth').textContent = monthLong(viewMonth);
   const sv = state.months[viewMonth].saved;
-  $('oUpdated').textContent = typeof sv === 'string' && sv.length === 10 ? `${shortDay(sv)} 업데이트` : '구글 시트에서 가져옴';
+  $('oUpdated').textContent = typeof sv === 'string' && sv.length === 10 ? `${shortDay(sv)} 업데이트` : '';
   $('curBtn').textContent = cur === 'EUR' ? '€ / ₩' : '₩ / €';
   const total = totalIn(viewMonth, cur);
   $('oTotal').textContent = money(total, cur);
@@ -890,7 +890,7 @@ function renderSettings() {
   $('accCount').textContent = state.accounts.filter((a) => !a.closed || a.closed > thisMonth()).length;
   const r = s.rate || rateFor(thisMonth());
   $('rateText').textContent = `€1 = ₩${Math.round(r).toLocaleString('en-GB')}` + (s.rateDate ? `, ECB ${s.rateDate === today() ? '오늘' : shortDay(s.rateDate)}` : '');
-  $('importedRow').hidden = !state.imported;
+  $('importedRow').hidden = true;
   if (state.imported) $('importedText').textContent = state.imported.replace(/^Jan (\d{4}) to (\w{3}) (\d{4}), (\d+) months$/, (_, y1, mo, y2, n) => `${y1}년 1월부터 ${y2}년 ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(mo) + 1}월까지, ${n}개월`);
 }
 $('askSwitch').onclick = () => { state.settings.askBackup = !state.settings.askBackup; save(); renderSettings(); };
