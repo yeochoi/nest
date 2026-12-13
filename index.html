@@ -47,7 +47,6 @@ html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93);
 .meta.blue { color: var(--blue-text); }
 .meta.red { color: var(--red-text); }
 .sec { position: sticky; top: 0; z-index: 2; background: var(--bg); margin: 40px 0 4px; padding: 8px 0; min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.sec .sw { margin-right: 10px; }
 .sec-name { display: flex; align-items: center; }
 .sec-action { all: unset; height: 44px; margin: -10px 0; display: flex; align-items: center; color: var(--blue-text); font-size: 15px; font-weight: 500; cursor: pointer; }
 .toggle { display: flex; gap: 16px; }
@@ -830,7 +829,7 @@ function renderAccountsTab() {
       ? (x.maturity || '9').localeCompare(y.maturity || '9')
       : conv(valueIn(y, tm), curOf(y), 'EUR', r) - conv(valueIn(x, tm), curOf(x), 'EUR', r));
     if (!list.length) return '';
-    return `<h2 class="sec heading"><span class="sec-name"><i class="sw" style="background:${g.color}"></i>${esc(g.name)}</span><span class="sec-total num">${money(totalIn(tm, cur, g.f), cur)}</span></h2><div class="list">${list.map((a) => accRow(a, tm, { withType: split === 'country' })).join('')}</div>`;
+    return `<h2 class="sec heading"><span class="sec-name">${esc(g.name)}</span><span class="sec-total num">${money(totalIn(tm, cur, g.f), cur)}</span></h2><div class="list">${list.map((a) => accRow(a, tm, { withType: split === 'country' })).join('')}</div>`;
   }).join('');
   $('aGroups').innerHTML = html || '<p class="empty" style="margin-top:24px">No accounts yet. Tap + to add one.</p>';
   const closed = state.accounts.filter((a) => a.closed && a.closed <= tm);

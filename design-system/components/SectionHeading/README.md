@@ -5,4 +5,4 @@ The one heading under the screen title, everywhere. Coming up, Mix, Term deposit
 - `heading`, 17 medium in `ink`, the same size as the rows under it, 40 above, 4 below. Space does the separating, no lines or fills.
 - One thing on the right at most. A total in `heading`, the same size, weight and colour as the name, a Type and Country toggle, or Add in `blue-text`.
 - It sticks to the top while its list scrolls, on `bg`, so a long list always says what it is.
-- On Accounts and Mix a swatch dot sits before the name, the same colour as the donut slice.
+- No swatch dot before the name. Swatches belong only to the Mix legend rows, next to the donut.
