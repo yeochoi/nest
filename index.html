@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="design-system/tokens.css?v=6">
+<link rel="stylesheet" href="design-system/tokens.css?v=7">
 <style>
 /* Colours, type and sizes come from design-system/tokens.css. Only layout lives here. */
 :root { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); }
@@ -86,7 +86,7 @@ html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93);
 .empty { padding: 18px 0; color: var(--muted); font-size: 15px; line-height: 20px; }
 
 /* Overview */
-.title-btn { all: unset; font-size: 28px; line-height: 34px; font-weight: 600; height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.title-btn { all: unset; font-size: 24px; line-height: 30px; font-weight: 600; height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .title-btn:disabled { cursor: default; }
 .title-btn:disabled svg { display: none; }
 .change-btn { all: unset; font-size: 15px; line-height: 20px; margin-top: 6px; min-height: 32px; display: flex; align-items: center; cursor: pointer; }
@@ -271,7 +271,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <h2 class="sec heading">About</h2>
       <div class="list">
         <button class="row" id="openDs"><span class="body">Design system</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="row static"><span class="body">Version</span><span class="body muted">4</span></div>
+        <div class="row static"><span class="body">Version</span><span class="body muted">5</span></div>
       </div>
     </div>
   </section>
