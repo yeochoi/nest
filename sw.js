@@ -1,5 +1,5 @@
-const CACHE = 'nest-v7';
-const SHELL = ['./', './index.html', './manifest.json', './design-system/tokens.css?v=7', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'nest-v8';
+const SHELL = ['./', './index.html', './manifest.json', './design-system/tokens.css?v=8', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

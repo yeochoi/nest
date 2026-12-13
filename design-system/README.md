@@ -68,8 +68,8 @@ One typeface, Outfit, from Google Fonts. Four steps carry every screen, each cle
 | Style | Size | Weight | For |
 | --- | --- | --- | --- |
 | `figure` | 48 | Light | The big amount on Overview and one account |
-| `title` | 24 | Semibold | The one title at the top of every screen and sheet |
-| `heading` | 20 | Semibold | Every section heading |
+| `title` | 20 | Semibold | The one title at the top of every screen and sheet |
+| `heading` | 18 | Semibold | Every section heading |
 | `body` | 17 | Regular | The first line of every row |
 | `small` | 15 | Regular | The change line, toggles, Add |
 | `caption` | 13 | Regular | The second line of every row |
