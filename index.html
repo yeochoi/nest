@@ -139,6 +139,7 @@ body:not(.on-overview) #updateBtn { display: none; }
 .radio input { width: 20px; height: 20px; accent-color: var(--primary); margin: 0; flex-shrink: 0; }
 .danger { all: unset; box-sizing: border-box; width: 100%; height: 44px; margin-top: 14px; display: flex; align-items: center; justify-content: center; color: var(--red-text); cursor: pointer; }
 .center { text-align: center; }
+.type-select { border: 0; background: none; font: inherit; font-size: 17px; color: var(--blue-text); text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; padding: 0; cursor: pointer; }
 .ds-frame { flex-grow: 1; width: 100%; border: 0; background: var(--bg); }
 
 .toast { position: fixed; left: 50%; bottom: calc(var(--sb) + 130px); transform: translate(-50%, 20px); background: var(--ink); color: #FFFFFF; padding: 12px 18px; border-radius: 999px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 30; white-space: nowrap; }
@@ -315,7 +316,12 @@ body:not(.on-overview) #updateBtn { display: none; }
         <div class="bars" id="accBars" role="img" style="height:72px"></div>
         <div class="months tab" id="accMonths"></div>
       </div>
-      <div class="list" id="accFixed" style="margin-top:20px">
+      <div class="list" style="margin-top:20px">
+        <label class="field body"><span>종류</span><select id="accType" class="type-select">
+          <option value="cash">현금</option><option value="fixed">정기예금</option><option value="invest">투자</option><option value="pension">연금 저축</option>
+        </select></label>
+      </div>
+      <div class="list" id="accFixed" style="border-top:1px solid var(--line)">
         <label class="field body"><span>금리</span><input id="accRate" inputmode="decimal" autocomplete="off"></label>
         <label class="field body"><span>만기일</span><input id="accMature" type="date"></label>
       </div>
@@ -771,6 +777,7 @@ function renderAccount() {
   $('accBars').setAttribute('aria-label', `${a.name} 월별 금액`);
   $('accBars').innerHTML = vals.map((v, i) => v == null ? '<span></span>' : `<button class="${i === 11 ? 'on' : ''}" style="height:${h(v)}%;cursor:default" tabindex="-1" aria-hidden="true"></button>`).join('');
   $('accMonths').innerHTML = keys.map((k, i) => `<span class="${i === 11 ? 'on' : ''}">${+k.slice(5)}</span>`).join('');
+  $('accType').value = a.type;
   $('accFixed').hidden = a.type !== 'fixed';
   $('accRate').value = a.rate ? a.rate + '%' : ''; $('accMature').value = a.maturity || '';
   $('accClose').textContent = closedNow ? '계좌 다시 열기' : '계좌 닫기';
@@ -779,6 +786,13 @@ function renderAccount() {
 $('accName').onchange = () => { const a = acc(accId), n = $('accName').value.trim(); if (a && n) { a.name = n; save(); renderAll(); } };
 $('accRate').onchange = () => { const a = acc(accId); if (a) { a.rate = parseNum($('accRate').value) || 0; $('accRate').value = a.rate + '%'; save(); renderAll(); } };
 $('accMature').onchange = () => { const a = acc(accId); if (a && $('accMature').value) { a.maturity = $('accMature').value; save(); renderAll(); } };
+$('accType').onchange = () => {
+  const a = acc(accId); if (!a) return;
+  a.type = $('accType').value;
+  if (a.type === 'fixed' && !a.maturity) { a.maturity = addYear(today()); a.rate = a.rate || 0; }
+  save(); renderAccount(); renderAll(); if ($('accsSheet').classList.contains('on')) renderAccounts();
+  toast(`${a.name} 종류 바뀜`);
+};
 $('accDone').onclick = () => { $('accName').blur(); close('accSheet'); };
 $('accClose').onclick = () => {
   const a = acc(accId), tm = thisMonth(); if (!a) return;
