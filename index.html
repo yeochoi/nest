@@ -564,10 +564,13 @@ function renderOverview() {
     const saved = diff - fx;
     $('oChange').className = 'small change ' + (diff >= 0 ? 'blue' : 'red');
     $('oChange').innerHTML = (diff >= 0 ? UP : DOWN) + esc(`${monthName(prev)}보다 ${money(Math.abs(diff), cur)} ${diff >= 0 ? '늘었어요' : '줄었어요'}`);
-    const sPart = saved >= 0 ? `모은 돈 ${money(saved, cur)}` : `계좌에서 ${money(-saved, cur)} 줄어듦`;
     const rateName = other === 'KRW' ? '원화' : '유로';
-    const fPart = Math.abs(fx) < 1 ? '' : fx >= 0 ? `, ${rateName} 환율로 ${money(fx, cur)} 늘어남` : `, ${rateName} 환율로 ${money(-fx, cur)} 줄어듦`;
-    $('oWhy').textContent = sPart + fPart;
+    const S = money(Math.abs(saved), cur), F = money(Math.abs(fx), cur);
+    let why;
+    if (Math.abs(fx) < 1) why = saved >= 0 ? `${S} 모았어요` : `계좌에서 ${S} 줄었어요`;
+    else if (saved >= 0) why = fx >= 0 ? `${S} 모았고 ${rateName} 환율로 ${F} 늘었어요` : `${S} 모았지만 ${rateName} 환율로 ${F} 줄었어요`;
+    else why = fx >= 0 ? `계좌에서 ${S} 줄었지만 ${rateName} 환율로 ${F} 늘었어요` : `계좌에서 ${S} 줄었고 ${rateName} 환율로 ${F} 줄었어요`;
+    $('oWhy').textContent = why;
   } else {
     $('oChange').className = 'small change blue'; $('oChange').textContent = 'Nest의 첫 달이에요'; $('oWhy').textContent = '';
   }
