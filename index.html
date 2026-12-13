@@ -59,13 +59,18 @@ html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93);
 
 .list { display: flex; flex-direction: column; }
 .list > * + *, .list > .row + .row { border-top: 1px solid var(--line); }
-.row { all: unset; box-sizing: border-box; width: 100%; min-height: 46px; padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; position: relative; }
+.row { all: unset; box-sizing: border-box; width: 100%; min-height: 46px; padding: 12px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; cursor: pointer; position: relative; }
+/* Name and amount share one baseline. Icons, switches and swatches sit centred on that first line. */
+.row > svg { align-self: flex-start; margin-top: 3px; }
+.row > .switch { align-self: flex-start; margin-top: -3px; }
+.row .lead { align-items: baseline; }
+.row .lead .sw { align-self: flex-start; margin-top: 6px; }
 .row.static { cursor: default; }
 .row .l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .row .lead { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .row .r { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; flex-shrink: 0; }
 .row .chev { color: var(--quiet); }
-.row input.amt, .row input.text { border: 0; background: none; outline: none; padding: 0; text-align: right; font-size: 17px; line-height: 22px; width: 55%; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row input.amt, .row input.text { border: 0; background: none; outline: none; padding: 0; text-align: right; font-size: 17px; line-height: 22px; width: 45%; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .row input.amt.changed { color: var(--blue-text); font-weight: 600; }
 .row input.amt:focus, .row input.text:focus { color: var(--ink); }
 .row input.date-over { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
