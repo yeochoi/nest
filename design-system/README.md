@@ -14,7 +14,7 @@ Everything you have, in one place. Nest keeps cash, term deposits, investments a
 
 - Plain words, sentence case, short. No colons, semicolons or dashes in UI text.
 - Euro and won. Every amount shows its sign. Totals are in euro unless the person switches to won.
-- Where it sits by country shows each country in its own currency, so Korea reads in won with about and the euro amount under it.
+- Where it sits by country shows the big amount in the chosen currency, with the country's own currency in small text under it when it differs.
 - Changes read as €2,310 more than November or €400 less than October.
 - The why line says what was saved and what the rate did, joined so the direction is clear, like ₩10,809,235 모았지만 유로 환율로 ₩15,242,829 줄었어요.
 - The interface is in Korean, with dates like 2027년 1월 29일 and months like 12월. Examples in this guide are in English. The design system itself stays in English.

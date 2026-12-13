@@ -626,14 +626,14 @@ function renderSplit() {
   const groups = split === 'type'
     ? ['fixed', 'cash', 'invest', 'pension'].map((t) => ({ name: TYPE_NAME[t], v: totalIn(viewMonth, cur, (a) => a.type === t) }))
     : ['eu', 'kr'].map((r) => ({ name: REGION[r].name, v: totalIn(viewMonth, cur, (a) => a.region === r) }));
-  // By country, each country shows its own currency first, so won stays in won.
+  // By country, the big amount follows the chosen currency and the country's own currency sits under it.
   if (split === 'country') ['eu', 'kr'].forEach((r, i) => {
     const own = REGION[r].cur;
     groups[i].own = own === cur ? null : totalIn(viewMonth, own, (a) => a.region === r);
     groups[i].ownCur = own;
   });
   $('oSplit').innerHTML = groups.filter((g) => g.v > 0).sort((a, b) => b.v - a.v).map((g) =>
-    `<div class="share"><span class="body"><span>${esc(g.name)}</span><span class="end" style="display:flex;flex-direction:column;align-items:flex-end"><span class="num">${money(g.own != null ? g.own : g.v, g.own != null ? g.ownCur : cur)}</span>${g.own != null ? `<span class="caption muted num">약 ${money(g.v, cur)}</span>` : ''}</span></span><span class="line"><i style="width:${(g.v / total * 100).toFixed(1)}%"></i></span></div>`).join('');
+    `<div class="share"><span class="body"><span>${esc(g.name)}</span><span class="end" style="display:flex;flex-direction:column;align-items:flex-end"><span class="num">${money(g.v, cur)}</span>${g.own != null ? `<span class="caption muted num">${money(g.own, g.ownCur)}</span>` : ''}</span></span><span class="line"><i style="width:${(g.v / total * 100).toFixed(1)}%"></i></span></div>`).join('');
   $('splitSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === split)));
 }
 $('splitSeg').onclick = (e) => { const b = e.target.closest('button'); if (b) { split = b.dataset.k; renderSplit(); } };
