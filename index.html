@@ -188,6 +188,10 @@ body:not(.on-overview) #updateBtn { display: none; }
         </div>
       </div>
       <div class="list" id="oSplit" style="margin-top:6px"></div>
+      <div id="oPension" hidden>
+        <h2 class="heading" style="margin-top:30px">Pension</h2>
+        <button class="row" id="oPensionRow" style="min-height:62px"><span class="two"><span class="body num" id="oPensionAmt"></span><span class="caption muted">Company pension and AOW, before tax</span></span><span class="caption change" id="oPensionChg" style="white-space:nowrap;flex-shrink:0"></span></button>
+      </div>
     </div>
   </section>
 
@@ -272,6 +276,7 @@ body:not(.on-overview) #updateBtn { display: none; }
         <label class="radio body"><span>Cash</span><input type="radio" name="atype" value="cash"></label>
         <label class="radio body"><span>Term deposit</span><input type="radio" name="atype" value="fixed"></label>
         <label class="radio body"><span>Invested</span><input type="radio" name="atype" value="invest"></label>
+        <label class="radio body"><span class="two"><span>Pension savings</span><span class="caption muted">Locked until you retire, like DeGiro pension</span></span><input type="radio" name="atype" value="pension"></label>
       </div>
       <p class="overline" style="margin:20px 0 2px;color:var(--muted)" id="addDetailHead">Now</p>
       <div class="list">
@@ -379,8 +384,8 @@ const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 const PLUS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const UP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const DOWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
-const TYPE_NAME = { cash: 'Cash', fixed: 'Term deposits', invest: 'Invested' };
-const TYPE_ONE = { cash: 'Cash', fixed: 'Term deposit', invest: 'Invested' };
+const TYPE_NAME = { cash: 'Cash', fixed: 'Term deposits', invest: 'Invested', pension: 'Pension savings' };
+const TYPE_ONE = { cash: 'Cash', fixed: 'Term deposit', invest: 'Invested', pension: 'Pension savings' };
 const REGION = { eu: { name: 'Europe', cur: 'EUR', sign: '€' }, kr: { name: 'Korea', cur: 'KRW', sign: '₩' } };
 
 /* ---------- dates ---------- */
@@ -435,6 +440,10 @@ function valueIn(a, m) {
 function totalIn(m, cur, filter) {
   const r = rateFor(m);
   return openIn(m).filter(filter || (() => true)).reduce((s, a) => s + conv(valueIn(a, m), curOf(a), cur, r), 0);
+}
+function pensionIn(m) {
+  const ks = Object.keys(state.months).filter((k) => k <= m && state.months[k].pension != null).sort();
+  return ks.length ? { v: state.months[ks[ks.length - 1]].pension, m: ks[ks.length - 1] } : null;
 }
 const savedMonths = () => Object.keys(state.months).filter((k) => state.months[k].saved).sort();
 function setValue(m, id, v) { const rec = state.months[m] || (state.months[m] = { values: {} }); rec.values = rec.values || {}; rec.values[id] = v; }
@@ -554,8 +563,21 @@ function renderOverview() {
   } else {
     $('oChange').className = 'small change blue'; $('oChange').textContent = 'Your first month in Nest'; $('oWhy').textContent = '';
   }
-  renderSoon(); renderChart(); renderSplit();
+  renderSoon(); renderChart(); renderSplit(); renderPension();
 }
+function renderPension() {
+  const p = viewMonth && pensionIn(viewMonth);
+  $('oPension').hidden = !p;
+  if (!p) return;
+  $('oPensionAmt').textContent = `${money(p.v, 'EUR')} a month`;
+  // Compare with the amount before the last change, so a change stays visible until the next one.
+  const before = pensionIn(addMonths(p.m, -1));
+  const d = before ? p.v - before.v : 0;
+  $('oPensionChg').className = 'caption change ' + (d >= 0 ? 'blue' : 'red');
+  $('oPensionChg').style.fontWeight = '500';
+  $('oPensionChg').innerHTML = before && Math.round(d) !== 0 ? (d > 0 ? UP : DOWN).replace(/14/g, '12') + esc(`${money(Math.abs(d), 'EUR')} since ${monthName(p.m).slice(0, 3)}`) : '';
+}
+$('oPensionRow').onclick = () => { if (viewMonth) openUpdate(viewMonth); };
 function renderSoon() {
   const mat = matured(), soon = upcoming().filter((a) => a.maturity && daysUntil(a.maturity) <= 60);
   if (mat.length) {
@@ -591,7 +613,7 @@ $('oBars').onclick = (e) => { const b = e.target.closest('button'); if (b) { vie
 function renderSplit() {
   const cur = state.settings.cur, total = totalIn(viewMonth, cur) || 1;
   const groups = split === 'type'
-    ? ['fixed', 'cash', 'invest'].map((t) => ({ name: TYPE_NAME[t], v: totalIn(viewMonth, cur, (a) => a.type === t) }))
+    ? ['fixed', 'cash', 'invest', 'pension'].map((t) => ({ name: TYPE_NAME[t], v: totalIn(viewMonth, cur, (a) => a.type === t) }))
     : ['eu', 'kr'].map((r) => ({ name: REGION[r].name, v: totalIn(viewMonth, cur, (a) => a.region === r) }));
   $('oSplit').innerHTML = groups.filter((g) => g.v > 0).sort((a, b) => b.v - a.v).map((g) =>
     `<div class="share"><span class="body"><span>${esc(g.name)}</span><span class="num">${money(g.v, cur)}</span></span><span class="line"><i style="width:${(g.v / total * 100).toFixed(1)}%"></i></span></div>`).join('');
@@ -606,7 +628,8 @@ $('oUpdated').onclick = () => { if (viewMonth) openUpdate(viewMonth); };
 /* ---------- monthly update ---------- */
 let upd = null; // { m, values, showFixed }
 function openUpdate(m) {
-  upd = { m, values: {}, showFixed: false };
+  const pp = pensionIn(m);
+  upd = { m, values: {}, showFixed: false, pension: pp ? pp.v : null };
   openIn(m).forEach((a) => (upd.values[a.id] = valueIn(a, m)));
   renderUpdate(); open('updSheet');
 }
@@ -630,7 +653,12 @@ function renderUpdate() {
     }
     if (!list.length) html += `<p class="empty small">No accounts in ${REGION[r].name} yet.</p>`;
     return html + '</div>';
-  }).join('');
+  }).join('') + pensionGroup();
+}
+function pensionGroup() {
+  const was = pensionIn(addMonths(upd.m, -1)), v = upd.pension;
+  const changed = was && v != null && Math.round(v) !== Math.round(was.v);
+  return `<div class="group-head"><span class="overline">Pension · a month</span></div><div class="list"><label class="field body"><span class="two"><span>Pension a month</span><span class="was" style="color:${changed ? 'var(--blue-text)' : 'var(--muted)'}">${changed ? 'was ' + fmtInput(was.v) : 'Total from mijnpensioenoverzicht'}</span></span><input data-pension="1" class="num${changed ? ' changed' : ''}" inputmode="decimal" autocomplete="off" placeholder="€0" value="${v == null ? '' : fmtInput(v)}" aria-label="Pension a month"></label></div>`;
 }
 function fieldRow(a, prev) {
   const was = prevValue(a, upd.m), v = upd.values[a.id], changed = was != null && Math.round(v) !== Math.round(was);
@@ -638,12 +666,13 @@ function fieldRow(a, prev) {
   return `<label class="field body"><span class="two" style="display:flex;flex-direction:column"><span>${esc(a.name)}</span>${wasText}</span><input data-id="${a.id}" class="num${changed ? ' changed' : ''}" inputmode="decimal" autocomplete="off" value="${fmtInput(v)}" aria-label="${esc(a.name)} amount"></label>`;
 }
 $('updGroups').addEventListener('input', (e) => {
+  if (e.target.dataset.pension) { const v = parseNum(e.target.value); upd.pension = v; const was = pensionIn(addMonths(upd.m, -1)); e.target.classList.toggle('changed', !!(was && v != null && Math.round(v) !== Math.round(was.v))); return; }
   const inp = e.target.closest('input[data-id]'); if (!inp) return;
   const v = parseNum(inp.value); upd.values[inp.dataset.id] = v == null ? 0 : v;
   const was = prevValue(acc(inp.dataset.id), upd.m);
   inp.classList.toggle('changed', was != null && Math.round(upd.values[inp.dataset.id]) !== Math.round(was));
 });
-$('updGroups').addEventListener('focusout', (e) => { const inp = e.target.closest('input[data-id]'); if (inp) { const v = parseNum(inp.value); inp.value = fmtInput(v == null ? 0 : v); } });
+$('updGroups').addEventListener('focusout', (e) => { if (e.target.dataset.pension) { e.target.value = upd.pension == null ? '' : fmtInput(upd.pension); return; } const inp = e.target.closest('input[data-id]'); if (inp) { const v = parseNum(inp.value); inp.value = fmtInput(v == null ? 0 : v); } });
 $('updGroups').addEventListener('click', (e) => {
   const sf = e.target.closest('[data-showfixed]'); if (sf) { upd.showFixed = true; renderUpdate(); return; }
   const ad = e.target.closest('[data-add]'); if (ad) { e.preventDefault(); openAdd({ region: ad.dataset.add, month: upd.m }); }
@@ -658,6 +687,8 @@ $('updSave').onclick = async () => {
     // Only store a value when it differs from what the month would carry anyway, so later edits to earlier months still flow forward.
     if (rec.values[id] != null || Math.round(v) !== Math.round(prevValue(a, m) == null ? NaN : prevValue(a, m))) rec.values[id] = v;
   });
+  const carried = pensionIn(addMonths(m, -1));
+  if (upd.pension != null && (rec.pension != null || !carried || Math.round(upd.pension) !== Math.round(carried.v))) rec.pension = upd.pension;
   const wasSaved = !!rec.saved;
   rec.saved = today();
   if (m === thisMonth() || !rec.rate) {
@@ -877,6 +908,7 @@ $('exportX').onclick = async () => {
     const r = rateFor(m), rows = [[monthLong(m), '', '', '', '', ''], ['Account', 'Country', 'Type', 'Amount', 'Currency', 'In euro']];
     openIn(m).forEach((a) => { const v = valueIn(a, m); rows.push([a.name, REGION[a.region].name, TYPE_ONE[a.type], Math.round(v), curOf(a), Math.round(conv(v, curOf(a), 'EUR', r))]); });
     rows.push([], ['Total in euro', '', '', '', '', Math.round(totalIn(m, 'EUR'))], ['Won per euro', '', '', '', '', Math.round(r * 100) / 100]);
+    const pm = pensionIn(m); if (pm) rows.push(['Pension a month', '', '', '', '', Math.round(pm.v)]);
     const ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 9 }, { wch: 12 }];
     X.utils.book_append_sheet(wb, ws, `${monthName(m).slice(0, 3)} ${m.slice(0, 4)}`);
   });

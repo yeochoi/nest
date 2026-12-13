@@ -1,6 +1,6 @@
 # Nest
 
-Everything you have, in one place. Nest keeps cash, term deposits and investments in euro and won, one snapshot a month. It shows the total, how much you really saved and how much came from the won rate, and which term deposits mature soon. It runs as a web app you add to the Home Screen.
+Everything you have, in one place. Nest keeps cash, term deposits, investments and pension savings in euro and won, plus the Dutch pension you would get each month, one snapshot a month. It shows the total, how much you really saved and how much came from the won rate, and which term deposits mature soon. It runs as a web app you add to the Home Screen.
 
 ## Principles
 
@@ -31,6 +31,12 @@ Everything you have, in one place. Nest keeps cash, term deposits and investment
 - Term deposits lists them by year, each year with the total that matures in it.
 - Due within 60 days shows in `blue-text`, and Overview shows a line for it.
 - A matured deposit asks what happened. Renewed, Moved into another account, or Closed. Moving is not counted as saving.
+
+## Pension
+
+- Pension savings is an account type for money locked until retirement, like DeGiro pension. It counts in the total and shows as its own row in Where it sits.
+- Pension a month is the total from mijnpensioenoverzicht, company pension and AOW, before tax. It is an income, not a balance, so it never counts in the total.
+- It sits at the end of the monthly update, prefilled, and changes about every three months. Overview shows it under Pension with the change since it last moved.
 
 ## Color
 
@@ -85,8 +91,8 @@ Rules
 
 ## Screens
 
-- **Overview.** The month with arrows, Updated and the € / ₩ switch, the total, the change line and the why line, a line for deposits due soon, twelve month bars with the month not yet entered dashed, then Where it sits by type or country.
-- **Monthly update.** Cancel and Save, the month, a note, then Europe and Korea groups with Add account. Changed amounts turn `blue-text` with was and the old amount. Term deposits fold into one line.
+- **Overview.** The month with arrows, Updated and the € / ₩ switch, the total, the change line and the why line, a line for deposits due soon, twelve month bars with the month not yet entered dashed, then Where it sits by type or country, then Pension.
+- **Monthly update.** Cancel and Save, the month, a note, then Europe and Korea groups with Add account. Changed amounts turn `blue-text` with was and the old amount. Term deposits fold into one line. Pension a month comes last.
 - **Term deposits.** The count, the total, the euro value, interest to come, matured cards, then the list by year.
 - **Settings.** Your data with backup, restore and Excel export, then Accounts and the won rate.
 
