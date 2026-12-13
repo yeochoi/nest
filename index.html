@@ -55,12 +55,13 @@ html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93);
 .stick .sec::before, .sheet .sec::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px; background: var(--bg); pointer-events: none; }
 .stick .sec::after, .sheet .sec::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; background: var(--bg); pointer-events: none; }
 .sec-action { all: unset; height: 44px; margin: -9px 0; display: flex; align-items: center; color: var(--blue-text); font-size: 15px; font-weight: 500; cursor: pointer; }
-.toggle { display: flex; gap: 16px; }
-.sec .toggle { margin: -9px 0; }
-.toggle button { all: unset; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 20px; color: var(--muted); cursor: pointer; }
-.toggle button[aria-pressed="true"] { color: var(--ink); }
-.cur-tg { gap: 12px; }
-.cur-tg button { min-width: 24px; font-size: 17px; }
+.toggle { display: flex; gap: 0; padding: 2px; border-radius: 999px; background: var(--chip); }
+.sec .toggle { margin: -6px 0; }
+.toggle button { all: unset; box-sizing: border-box; height: 32px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 20px; color: var(--muted); cursor: pointer; position: relative; }
+/* A switch shows its choice as a white segment on a grey track, so it reads as one control. The tap area still reaches 44 high. */
+.toggle button::after { content: ''; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+.toggle button[aria-pressed="true"] { color: var(--ink); background: var(--surface); }
+.cur-tg button { min-width: 40px; padding: 0 10px; font-size: 17px; }
 .sw { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; display: inline-block; }
 
 .list { display: flex; flex-direction: column; }
@@ -155,7 +156,7 @@ body:not(.on-overview) #updateBtn { display: none; }
 .year-btn:disabled { cursor: default; }
 .year-btn:disabled svg { display: none; }
 .mix-head { margin-top: 32px; display: flex; justify-content: flex-end; }
-.mix-head .toggle { margin: -9px 0; }
+.mix-head .toggle { margin: 0; }
 .text-btn:disabled { color: var(--quiet); cursor: default; }
 .name-input { margin-top: 24px; width: 100%; height: 48px; border: 0; border-bottom: 1px solid var(--quiet); background: none; outline: none; font-size: 22px; padding: 0; color: var(--ink); }
 .note { margin-top: 20px; }
@@ -289,7 +290,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <h2 class="sec heading">About</h2>
       <div class="list">
         <button class="row" id="openDs"><span class="body">Design system</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="row static"><span class="body">Version</span><span class="body muted">8</span></div>
+        <div class="row static"><span class="body">Version</span><span class="body muted">9</span></div>
       </div>
     </div>
   </section>
