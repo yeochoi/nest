@@ -132,8 +132,10 @@ body:not(.on-overview) #updateBtn { display: none; }
 .field input { border: 0; background: none; outline: none; padding: 0; text-align: right; font-size: 17px; width: 50%; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .field input.changed { color: var(--blue-text); font-weight: 500; }
 .field input:focus { color: var(--ink); }
-.field input[type="date"] { color: var(--ink); font-weight: 500; -webkit-appearance: none; appearance: none; text-align: right; }
-.field input[type="date"]::-webkit-date-and-time-value { text-align: right; }
+.field { position: relative; }
+/* The native date picker sits invisible over Korean text, so a tap opens the picker. */
+.field input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.date-text { color: var(--ink); font-weight: 500; }
 .field .was { font-size: 12px; line-height: 16px; color: var(--blue-text); }
 .name-input { width: 100%; height: 46px; border: 0; border-bottom: 1px solid var(--quiet); background: none; outline: none; font-size: 20px; padding: 0; }
 .label { margin-top: 20px; margin-bottom: 6px; color: var(--muted); }
@@ -285,7 +287,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <div class="list">
         <label class="field body"><span>금액</span><input id="addAmount" inputmode="decimal" autocomplete="off" placeholder="0"></label>
         <label class="field body fixed-only"><span>금리</span><input id="addRate" inputmode="decimal" autocomplete="off" placeholder="3.50%"></label>
-        <label class="field body fixed-only"><span>만기일</span><input id="addMature" type="date"></label>
+        <label class="field body fixed-only"><span>만기일</span><span class="date-text" data-for="addMature"></span><input id="addMature" type="date"></label>
       </div>
       <p class="caption muted" id="addNote" style="margin-top:12px"></p>
     </div></div>
@@ -314,7 +316,12 @@ body:not(.on-overview) #updateBtn { display: none; }
       <input class="title" id="accName" aria-label="계좌 이름" style="border:0;background:none;outline:none;padding:0;width:100%;margin-top:4px">
       <p class="figure num" id="accValue" style="margin-top:8px"></p>
       <p class="small muted" id="accSub" style="margin-top:2px"></p>
-      <div class="chart" style="margin-top:24px">
+      <div class="list" id="accTerm" style="margin-top:20px">
+        <div class="field body"><span>남은 기간</span><span class="blue num" id="accLeft" style="font-weight:500"></span></div>
+        <div class="field body"><span>만기 때 받을 금액</span><span class="num" id="accPayout"></span></div>
+        <div class="field body"><span>받을 이자</span><span class="muted num" id="accInterest"></span></div>
+      </div>
+      <div class="chart" id="accChart" style="margin-top:24px">
         <div class="bars" id="accBars" role="img" style="height:72px"></div>
         <div class="months tab" id="accMonths"></div>
       </div>
@@ -325,7 +332,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       </div>
       <div class="list" id="accFixed" style="border-top:1px solid var(--line)">
         <label class="field body"><span>금리</span><input id="accRate" inputmode="decimal" autocomplete="off"></label>
-        <label class="field body"><span>만기일</span><input id="accMature" type="date"></label>
+        <label class="field body"><span>만기일</span><span class="date-text" data-for="accMature"></span><input id="accMature" type="date"></label>
       </div>
       <div style="margin-top:32px">
         <button class="ghost-btn button" id="accClose"></button>
@@ -355,7 +362,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <div class="list" id="matFields">
         <label class="field body"><span>금액</span><input id="matAmount" inputmode="decimal" autocomplete="off" style="color:var(--ink);font-weight:500"></label>
         <label class="field body renew-only"><span>금리</span><input id="matRate" inputmode="decimal" autocomplete="off" style="color:var(--ink);font-weight:500"></label>
-        <label class="field body renew-only"><span>만기일</span><input id="matMature" type="date"></label>
+        <label class="field body renew-only"><span>만기일</span><span class="date-text" data-for="matMature"></span><input id="matMature" type="date"></label>
       </div>
       <div class="list" id="matTo" hidden></div>
       <p class="caption muted center" style="margin-top:28px">계좌 사이에 옮긴 돈은 모은 돈으로 세지 않아요.</p>
@@ -723,7 +730,7 @@ $('updSave').onclick = async () => {
 let add = null; // { region, type, month }
 function openAdd(opts) {
   add = { region: opts.region || null, type: opts.type || null, month: opts.month || thisMonth() };
-  $('addName').value = ''; $('addAmount').value = ''; $('addRate').value = ''; $('addMature').value = addYear(today());
+  $('addName').value = ''; $('addAmount').value = ''; $('addRate').value = ''; $('addMature').value = addYear(today()); syncDates();
   document.querySelectorAll('input[name="atype"]').forEach((r) => (r.checked = r.value === add.type));
   renderAdd(); open('addSheet'); setTimeout(() => $('addName').focus(), 450);
 }
@@ -784,13 +791,21 @@ function renderAccount() {
   $('accMonths').innerHTML = keys.map((k, i) => `<span class="${i === 11 ? 'on' : ''}">${+k.slice(5)}</span>`).join('');
   $('accType').value = a.type;
   $('accFixed').hidden = a.type !== 'fixed';
-  $('accRate').value = a.rate ? a.rate + '%' : ''; $('accMature').value = a.maturity || '';
+  $('accRate').value = a.rate ? a.rate + '%' : ''; $('accMature').value = a.maturity || ''; syncDates();
+  $('accTerm').hidden = a.type !== 'fixed'; $('accChart').hidden = a.type === 'fixed';
+  if (a.type === 'fixed') {
+    const v = valueIn(a, lastOpen), it = interestOf(a, v), d = a.maturity ? daysUntil(a.maturity) : null;
+    $('accLeft').textContent = d == null ? '만기일을 넣어주세요' : d < 0 ? `${-d}일 전 만기됨` : d === 0 ? '오늘 만기' : `${d}일 후 만기`;
+    $('accPayout').textContent = money(v + it, curOf(a));
+    $('accInterest').textContent = `${money(it, curOf(a))} (세전)`;
+  }
   $('accClose').textContent = closedNow ? '계좌 다시 열기' : '계좌 닫기';
   $('accCloseNote').textContent = closedNow ? `${monthName(tm)}부터 다시 나와요.` : `${monthName(tm)}부터 목록에서 빠져요. 지난 기록은 그대로 남아요.`;
 }
 $('accName').onchange = () => { const a = acc(accId), n = $('accName').value.trim(); if (a && n) { a.name = n; save(); renderAll(); } };
 $('accRate').onchange = () => { const a = acc(accId); if (a) { a.rate = parseNum($('accRate').value) || 0; $('accRate').value = a.rate + '%'; save(); renderAll(); } };
-$('accMature').onchange = () => { const a = acc(accId); if (a && $('accMature').value) { a.maturity = $('accMature').value; save(); renderAll(); } };
+$('accMature').onchange = () => { const a = acc(accId); if (a && $('accMature').value) { a.maturity = $('accMature').value; save(); renderAccount(); renderAll(); } };
+$('accRate').addEventListener('change', () => renderAccount());
 $('accType').onchange = () => {
   const a = acc(accId); if (!a) return;
   a.type = $('accType').value;
@@ -852,7 +867,7 @@ function openMatured(id) {
   $('matRenewNote').textContent = `${a.name}에 새 금리로 다시 넣었어요`;
   $('matAmount').value = fmtInput(amount);
   $('matRate').value = a.rate ? a.rate + '%' : '';
-  $('matMature').value = addYear(a.maturity > today() ? a.maturity : today());
+  $('matMature').value = addYear(a.maturity > today() ? a.maturity : today()); syncDates();
   document.querySelectorAll('input[name="mwhat"]').forEach((r) => (r.checked = r.value === 'renew'));
   renderMatured(); open('matSheet');
 }
@@ -942,6 +957,9 @@ $('exportX').onclick = async () => {
 
 $('openDs').onclick = () => { if (!$('dsFrame').src) $('dsFrame').src = 'design-system/index.html'; open('dsSheet'); };
 $('dsClose').onclick = () => close('dsSheet');
+
+function syncDates() { document.querySelectorAll('.date-text').forEach((el) => { const v = $(el.dataset.for).value; el.textContent = v ? longDay(v) : '날짜 고르기'; }); }
+document.querySelectorAll('input[type="date"]').forEach((i) => i.addEventListener('change', syncDates));
 
 /* ---------- start ---------- */
 function renderAll() { renderOverview(); renderDeposits(); renderSettings(); }
