@@ -56,6 +56,8 @@ html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93);
 .row .end { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; flex-shrink: 0; }
 .share { min-height: 48px; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
 .share .body { display: flex; justify-content: space-between; }
+/* The bar already separates rows, so no hairline between them. */
+#oSplit > * + * { border-top: 0; }
 .line { height: var(--size-line); border-radius: 999px; background: var(--track); overflow: hidden; }
 .line > i { display: block; height: 100%; border-radius: 999px; background: var(--primary); transition: width .5s var(--ease-sheet); }
 .more { all: unset; box-sizing: border-box; height: 44px; display: flex; align-items: center; color: var(--blue-text); cursor: pointer; }
