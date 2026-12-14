@@ -212,7 +212,7 @@ body:not(.on-overview) #updateBtn { display: none; }
         <div class="list" id="oLegend"></div>
       </div>
       <div id="oPensionSec" hidden>
-        <div class="list" style="margin-top:32px"><button class="row" id="oPension"><span class="l"><span class="body">Pension a month</span><span class="meta">After tax</span></span><span class="r"><span class="body num" id="oPensionAmt"></span><span class="meta num" id="oPensionChg"></span></span></button></div>
+        <div class="list" style="margin-top:32px"><button class="row" id="oHome" hidden><span class="l"><span class="body">Home</span><span class="meta num" id="oHomeMeta"></span></span><span class="r"><span class="body num" id="oHomeAmt"></span></span></button><button class="row" id="oPension"><span class="l"><span class="body">Pension a month</span><span class="meta">After tax</span></span><span class="r"><span class="body num" id="oPensionAmt"></span><span class="meta num" id="oPensionChg"></span></span></button></div>
       </div>
     </div>
   </section>
@@ -290,7 +290,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <h2 class="sec heading">About</h2>
       <div class="list">
         <button class="row" id="openDs"><span class="body">Design system</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="row static"><span class="body">Version</span><span class="body muted">9</span></div>
+        <div class="row static"><span class="body">Version</span><span class="body muted">10</span></div>
       </div>
     </div>
   </section>
@@ -345,6 +345,8 @@ body:not(.on-overview) #updateBtn { display: none; }
         <button class="row check" data-k="fixed"><span class="body">Term deposit</span><svg class="tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         <button class="row check" data-k="invest"><span class="body">Investment</span><svg class="tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         <button class="row check" data-k="pension"><span class="l"><span class="body">Pension savings</span><span class="meta">Locked until retirement, like DeGiro pension</span></span><svg class="tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button class="row check" data-k="home"><span class="l"><span class="body">Home</span><span class="meta">Its WOZ value, updated once a year</span></span><svg class="tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button class="row check" data-k="loan"><span class="l"><span class="body">Loan</span><span class="meta">What is left to pay, taken off the total</span></span><svg class="tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       </div>
       <h3 class="sec heading" id="addDetailHead">Now</h3>
       <div class="list">
@@ -407,7 +409,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const KEY = 'nest-v1';
 const CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const TICK = '<svg class="tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const TYPE_ONE = { cash: 'Cash', fixed: 'Term deposit', invest: 'Investment', pension: 'Pension savings' };
+const TYPE_ONE = { cash: 'Cash', fixed: 'Term deposit', invest: 'Investment', pension: 'Pension savings', home: 'Home', loan: 'Loan' };
+// A loan counts against the total. Home and loan stay out of the mix, which shows money you can use.
+const sign = (a) => (a.type === 'loan' ? -1 : 1);
+const liquid = (a) => a.type !== 'home' && a.type !== 'loan';
 const REGION = { eu: { name: 'Europe', cur: 'EUR', sign: '€' }, kr: { name: 'Korea', cur: 'KRW', sign: '₩' } };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -470,7 +475,7 @@ function valueIn(a, m) {
 }
 function totalIn(m, cur, filter) {
   const r = rateFor(m);
-  return openIn(m).filter(filter || (() => true)).reduce((s, a) => s + conv(valueIn(a, m), curOf(a), cur, r), 0);
+  return openIn(m).filter(filter || (() => true)).reduce((s, a) => s + sign(a) * conv(valueIn(a, m), curOf(a), cur, r), 0);
 }
 function pensionIn(m) {
   const ks = Object.keys(state.months).filter((k) => k <= m && state.months[k].pension != null).sort();
@@ -562,7 +567,7 @@ function pressOne(list, k) { list.querySelectorAll('[data-k]').forEach((b) => b.
 let viewMonth = null, split = 'type', showWhy = false;
 // One set of groups for the donut, its legend and Accounts, so they always agree.
 const GROUPS = {
-  type: [['fixed', 'Term deposits', 'var(--chart-1)'], ['cash', 'Cash', 'var(--chart-2)'], ['invest', 'Investments', 'var(--chart-3)'], ['pension', 'Pension savings', 'var(--chart-4)']]
+  type: [['fixed', 'Term deposits', 'var(--chart-1)'], ['cash', 'Cash', 'var(--chart-2)'], ['invest', 'Investments', 'var(--chart-3)'], ['pension', 'Pension savings', 'var(--chart-4)'], ['home', 'Home', 'var(--chart-4)'], ['loan', 'Loans', 'var(--chart-4)']]
     .map(([k, name, color]) => ({ k, name, color, f: (a) => a.type === k })),
   country: [['eu', 'Europe', 'var(--chart-1)'], ['kr', 'Korea', 'var(--chart-3)']]
     .map(([k, name, color]) => ({ k, name, color, cur: REGION[k].cur, f: (a) => a.region === k }))
@@ -680,8 +685,8 @@ $('oTrendHit').onclick = (e) => { const b = e.target.closest('button'); if (b &&
 window.addEventListener('resize', () => { if (viewMonth && tab === 'overview') renderTrend(); });
 
 function renderMix() {
-  const cur = state.settings.cur, total = totalIn(viewMonth, cur) || 1;
-  const parts = GROUPS[split].map((g) => ({ ...g, v: totalIn(viewMonth, cur, g.f) })).filter((g) => g.v > 0).sort((a, b) => b.v - a.v);
+  const cur = state.settings.cur, total = totalIn(viewMonth, cur, liquid) || 1;
+  const parts = GROUPS[split].map((g) => ({ ...g, v: totalIn(viewMonth, cur, (a) => liquid(a) && g.f(a)) })).filter((g) => g.v > 0).sort((a, b) => b.v - a.v);
   const gap = parts.length > 1 ? 1.5 : 0, stops = [];
   let run = 0;
   parts.forEach((g) => {
@@ -693,7 +698,7 @@ function renderMix() {
   const pct = (v) => { const p = v / total * 100; return p > 0 && p < 1 ? '<1%' : `${Math.round(p)}%`; };
   $('oDonut').setAttribute('aria-label', parts.map((g) => `${g.name} ${pct(g.v)}`).join(', '));
   $('oLegend').innerHTML = parts.map((g) => {
-    const own = g.cur && g.cur !== cur ? money(totalIn(viewMonth, g.cur, g.f), g.cur) : '';
+    const own = g.cur && g.cur !== cur ? money(totalIn(viewMonth, g.cur, (a) => liquid(a) && g.f(a)), g.cur) : '';
     return `<button class="row"><span class="lead"><i class="sw" style="background:${g.color}"></i>${left(g.name, pct(g.v))}</span>${right(money(g.v, cur), own)}</button>`;
   }).join('');
 }
@@ -701,7 +706,16 @@ $('oLegend').onclick = (e) => { if (e.target.closest('button')) showTab('account
 
 function renderPension() {
   const p = viewMonth && pensionIn(viewMonth);
-  $('oPensionSec').hidden = !p;
+  // Home is its value minus what is left on the loan. It shares this list with pension, both are things you cannot spend now.
+  const cur = state.settings.cur, homes = viewMonth ? openIn(viewMonth).filter((a) => !liquid(a)) : [];
+  const hv = homes.length ? totalIn(viewMonth, cur, (a) => a.type === 'home') : 0, lv = homes.length ? -totalIn(viewMonth, cur, (a) => a.type === 'loan') : 0;
+  $('oHome').hidden = !homes.length;
+  if (homes.length) {
+    $('oHomeAmt').textContent = money(hv - lv, cur, true);
+    $('oHomeMeta').textContent = lv ? `${money(hv, cur)} minus ${money(lv, cur)} loan` : money(hv, cur);
+  }
+  $('oPension').hidden = !p;
+  $('oPensionSec').hidden = !p && !homes.length;
   if (!p) return;
   $('oPensionAmt').textContent = money(p.v, 'EUR');
   // Compare with the amount before the last change, so a change stays visible until the next one.
@@ -711,6 +725,7 @@ function renderPension() {
   $('oPensionChg').textContent = before && Math.round(d) !== 0 ? `${d > 0 ? '+' : '−'}${money(Math.abs(d), 'EUR')} since ${monthName(before.m)}` : '';
 }
 $('oPension').onclick = () => { if (viewMonth) openPensionView(); };
+$('oHome').onclick = () => showTab('accounts');
 /* ---------- pension a month ---------- */
 // Pension is entered only when it moves, so each month shows the last amount entered. The line steps instead of sloping.
 // One year at a time, so the line stays readable however many years there are. The Years list picks the year.
@@ -924,9 +939,10 @@ function accRow(a, m, opts) {
     if (fixed) parts.push(d == null ? 'No date' : near ? `<span class="blue">${daysText(d)}</span>` : daysText(d));
   }
   const meta = parts.join(' · ');
-  const approx = c !== cur ? money(conv(n, c, cur, rateFor(m)), cur) : '';
+  const sg = a.type === 'loan' ? -1 : 1;
+  const approx = c !== cur ? money(sg * conv(n, c, cur, rateFor(m)), cur, true) : '';
   const l = `<span class="l"><span class="body">${esc(a.name)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}</span>`;
-  return row(l, right(money(n, c), approx), `data-acc="${a.id}"`);
+  return row(l, right(money(sg * n, c, true), approx), `data-acc="${a.id}"`);
 }
 function renderAccountsTab() {
   syncSplit();
@@ -936,7 +952,7 @@ function renderAccountsTab() {
       ? (x.maturity || '9').localeCompare(y.maturity || '9')
       : conv(valueIn(y, tm), curOf(y), 'EUR', r) - conv(valueIn(x, tm), curOf(x), 'EUR', r));
     if (!list.length) return '';
-    return `<h2 class="sec heading"><span class="sec-name">${esc(g.name)}</span><span class="sec-total num">${money(totalIn(tm, cur, g.f), cur)}</span></h2><div class="list">${list.map((a) => accRow(a, tm, { withType: split === 'country' })).join('')}</div>`;
+    return `<h2 class="sec heading"><span class="sec-name">${esc(g.name)}</span>${list.length > 1 ? `<span class="sec-total num">${money(totalIn(tm, cur, g.f), cur, true)}</span>` : ''}</h2><div class="list">${list.map((a) => accRow(a, tm, { withType: split === 'country' })).join('')}</div>`;
   }).join('');
   $('aGroups').innerHTML = html || '<p class="empty" style="margin-top:24px">No accounts yet. Tap + to add one.</p>';
   const closed = state.accounts.filter((a) => a.closed && a.closed <= tm);
@@ -981,12 +997,13 @@ function renderAccount() {
   } else {
     const prevK = ms[1], pv = prevK ? valueIn(a, prevK) : null, dv = pv == null ? 0 : v - pv;
     $('accChange').hidden = pv == null;
-    $('accChange').className = 'small ' + (Math.round(dv) === 0 ? 'muted' : dv > 0 ? 'ink' : 'red');
+    const good = a.type === 'loan' ? -dv : dv;
+    $('accChange').className = 'small ' + (Math.round(dv) === 0 ? 'muted' : good > 0 ? 'ink' : 'red');
     $('accChange').textContent = Math.round(dv) === 0 ? `No change since ${monthName(prevK || tm)}` : `${dv > 0 ? '↑' : '↓'} ${money(Math.abs(dv), c)} since ${monthName(prevK)}`;
     $('accHist').innerHTML = ms.slice(0, 6).map((k) => {
       const val = valueIn(a, k), pk = addMonths(k, -1), p = isOpen(a, pk) ? valueIn(a, pk) : null, x = p == null ? null : val - p;
       const txt = x == null ? 'First month' : Math.round(x) === 0 ? 'No change' : `${x > 0 ? '+' : '−'}${money(Math.abs(x), c)}`;
-      const cls = x == null || Math.round(x) === 0 ? '' : x > 0 ? 'ink' : 'red';
+      const cls = x == null || Math.round(x) === 0 ? '' : (a.type === 'loan' ? -x : x) > 0 ? 'ink' : 'red';
       return `<div class="row static"><span class="body">${monthLong(k)}</span>${right(money(val, c), txt, '', cls)}</div>`;
     }).join('') || '<p class="empty">No saved months yet.</p>';
   }
@@ -1034,7 +1051,7 @@ function renderMatured() {
   $('matFields').hidden = mat.what === 'close';
   $('matHead').textContent = mat.what === 'renew' ? 'New deposit' : mat.what === 'move' ? 'Moved into' : '';
   $('matHead').hidden = mat.what === 'close';
-  const targets = openIn(thisMonth()).filter((x) => x.id !== a.id && x.region === a.region && x.type !== 'fixed');
+  const targets = openIn(thisMonth()).filter((x) => x.id !== a.id && x.region === a.region && x.type !== 'fixed' && liquid(x));
   $('matTo').hidden = mat.what !== 'move';
   if (mat.what === 'move') {
     if (!mat.to && targets.length) mat.to = (targets.find((x) => x.type === 'cash') || targets[0]).id;
