@@ -290,7 +290,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <h2 class="sec heading">About</h2>
       <div class="list">
         <button class="row" id="openDs"><span class="body">Design system</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="row static"><span class="body">Version</span><span class="body muted">10</span></div>
+        <div class="row static"><span class="body">Version</span><span class="body muted">11</span></div>
       </div>
     </div>
   </section>
@@ -462,7 +462,15 @@ function compact(n, cur) {
   if (cur === 'KRW') return n >= 1e8 ? `₩${(n / 1e8).toFixed(n >= 1e10 ? 0 : 2)}억` : `₩${Math.round(n / 1e4).toLocaleString('en-GB')}만`;
   return n >= 1e6 ? `€${(n / 1e6).toFixed(2)}M` : `€${Math.round(n / 1000)}k`;
 }
-function parseNum(s) { const v = parseFloat(String(s).replace(/[^\d.\-]/g, '')); return isNaN(v) ? null : v; }
+// Reads 286946.63, 286946,63, 286,946.63 and 286.946,63 the same way. A Dutch or Korean iPhone keyboard types a comma for decimals.
+function parseNum(s) {
+  let t = String(s).replace(/[^\d.,\-]/g, '');
+  const lc = t.lastIndexOf(','), ld = t.lastIndexOf('.');
+  if (lc > -1 && ld > -1) t = lc > ld ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  else if (lc > -1) t = /^-?\d*,\d{1,2}$/.test(t) ? t.replace(',', '.') : t.replace(/,/g, '');
+  else if (ld > -1 && !/^-?\d*\.\d{1,2}$/.test(t)) t = t.replace(/\./g, '');
+  const v = parseFloat(t); return isNaN(v) ? null : v;
+}
 function fmtInput(n) { return n == null ? '' : (Math.round(n * 100) / 100).toLocaleString('en-GB'); }
 
 /* ---------- accounts in a month ---------- */
