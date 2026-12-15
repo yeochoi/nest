@@ -86,7 +86,7 @@ Rules
 - 22 side margin on every screen.
 - Every screen starts the same. The title on the left in `title`, one control on the right. Overview's title is the month and opens the picker.
 - Sections start with a section heading, 32 above it. On Accounts and in sheets it sticks while its list scrolls. A group total sits on the heading line in the same style. Overview has no Mix or Pension heading, the donut and its legend speak for themselves.
-- A home and a loan are accounts too. The big total is what you own minus what you owe, so paying a loan from cash barely moves it. Home is its WOZ value, updated once a year. Loans show with a minus. The mix shows only money you can use, and Home sits under it with pension, as its value minus the loan. A group with one account shows no total, it would repeat the row.
+- A home and a loan are accounts too. The big total is what you own minus what you owe, so paying a loan from cash barely moves it. Home is its WOZ value, updated once a year. Loans show with a minus. Under the total, Liquid is cash, term deposits and investments, and Locked is home minus the loan plus pension savings, each with its change since last month. The mix shows only Liquid. A group with one account shows no total, it would repeat the row.
 - Sheets have one top bar, Cancel or Later on the left, the title in the middle in 17 semibold, Save or Done on the right. In the monthly update Add account is the last row of each country, changed amounts are ink and unchanged ones grey.
 - Lists sit straight on `bg`, rows split by 1px `line` hairlines. Every row is the same row, name left and amount right, each with an optional second line.
 - The main button sits full width just above the tab bar, on Overview only.

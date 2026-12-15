@@ -192,6 +192,10 @@ body:not(.on-overview) #updateBtn { display: none; }
         <p class="figure num" id="oTotal" style="margin-top:18px"></p>
         <button class="change-btn small" id="oChange" aria-expanded="false"></button>
         <p class="meta" id="oWhy" hidden></p>
+        <div class="list" id="oSplit" style="margin-top:24px">
+          <div class="row static"><span class="l"><span class="body">Liquid</span><span class="meta num" id="oLiqChg"></span></span><span class="body num" id="oLiq"></span></div>
+          <div class="row static"><span class="l"><span class="body">Locked</span><span class="meta num" id="oLockChg"></span></span><span class="body num" id="oLock"></span></div>
+        </div>
       </div>
       <div id="oNone" hidden>
         <p class="heading" style="margin-top:28px">Nothing saved yet</p>
@@ -212,7 +216,7 @@ body:not(.on-overview) #updateBtn { display: none; }
         <div class="list" id="oLegend"></div>
       </div>
       <div id="oPensionSec" hidden>
-        <div class="list" style="margin-top:32px"><button class="row" id="oHome" hidden><span class="l"><span class="body">Home</span><span class="meta num" id="oHomeMeta"></span></span><span class="r"><span class="body num" id="oHomeAmt"></span></span></button><button class="row" id="oPension"><span class="l"><span class="body">Pension a month</span><span class="meta">After tax</span></span><span class="r"><span class="body num" id="oPensionAmt"></span><span class="meta num" id="oPensionChg"></span></span></button></div>
+        <div class="list" style="margin-top:32px"><button class="row" id="oPension"><span class="l"><span class="body">Pension a month</span><span class="meta">After tax</span></span><span class="r"><span class="body num" id="oPensionAmt"></span><span class="meta num" id="oPensionChg"></span></span></button></div>
       </div>
     </div>
   </section>
@@ -290,7 +294,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <h2 class="sec heading">About</h2>
       <div class="list">
         <button class="row" id="openDs"><span class="body">Design system</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="row static"><span class="body">Version</span><span class="body muted">11</span></div>
+        <div class="row static"><span class="body">Version</span><span class="body muted">12</span></div>
       </div>
     </div>
   </section>
@@ -410,9 +414,9 @@ const KEY = 'nest-v1';
 const CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const TICK = '<svg class="tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const TYPE_ONE = { cash: 'Cash', fixed: 'Term deposit', invest: 'Investment', pension: 'Pension savings', home: 'Home', loan: 'Loan' };
-// A loan counts against the total. Home and loan stay out of the mix, which shows money you can use.
+// A loan counts against the total. Liquid is money you can use now. Home, the loan and pension savings are locked.
 const sign = (a) => (a.type === 'loan' ? -1 : 1);
-const liquid = (a) => a.type !== 'home' && a.type !== 'loan';
+const liquid = (a) => a.type === 'cash' || a.type === 'fixed' || a.type === 'invest';
 const REGION = { eu: { name: 'Europe', cur: 'EUR', sign: '€' }, kr: { name: 'Korea', cur: 'KRW', sign: '₩' } };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -594,6 +598,25 @@ function ctaMonth() {
   if (!viewMonth || (viewMonth === months[months.length - 1] && !tmSaved)) return { m: tm, text: `Update ${monthFull(tm)}` };
   return { m: viewMonth, text: `Edit ${viewMonth === tm ? monthFull(tm) : monthShort(viewMonth)}` };
 }
+// Under the total, what you can use now and what is locked away. Moving money between them, like paying the loan, leaves the total alone.
+function renderSplit(cur, months) {
+  const m = viewMonth, prev = months[months.indexOf(m) - 1];
+  const lock = (a) => !liquid(a);
+  const has = openIn(m).some(lock);
+  $('oSplit').hidden = !has;
+  if (!has) return;
+  const line = (id, f, first) => {
+    const v = totalIn(m, cur, f);
+    $(id).textContent = money(v, cur, true);
+    const el = $(id + 'Chg');
+    if (!prev) { el.className = 'meta'; el.textContent = first; return; }
+    const d = v - totalIn(prev, cur, f);
+    el.className = 'meta num ' + (Math.round(d) === 0 ? '' : d > 0 ? 'ink' : 'red');
+    el.textContent = Math.round(d) === 0 ? `No change since ${monthName(prev)}` : `${d > 0 ? '+' : '−'}${money(Math.abs(d), cur)} since ${monthName(prev)}`;
+  };
+  line('oLiq', liquid, 'Cash, term deposits, investments');
+  line('oLock', lock, 'Home and pension savings');
+}
 function renderOverview() {
   const months = savedMonths(), cur = state.settings.cur, tm = thisMonth();
   if (!viewMonth || !months.includes(viewMonth)) viewMonth = months[months.length - 1] || null;
@@ -607,6 +630,7 @@ function renderOverview() {
   if (!has) { $('oPensionSec').hidden = true; return; }
   const total = totalIn(viewMonth, cur);
   $('oTotal').textContent = money(total, cur);
+  renderSplit(cur, months);
   $('oTotal').style.fontSize = $('oTotal').textContent.length > 12 ? '38px' : $('oTotal').textContent.length > 10 ? '42px' : '';
   const prev = months[months.indexOf(viewMonth) - 1];
   if (prev) {
@@ -714,16 +738,8 @@ $('oLegend').onclick = (e) => { if (e.target.closest('button')) showTab('account
 
 function renderPension() {
   const p = viewMonth && pensionIn(viewMonth);
-  // Home is its value minus what is left on the loan. It shares this list with pension, both are things you cannot spend now.
-  const cur = state.settings.cur, homes = viewMonth ? openIn(viewMonth).filter((a) => !liquid(a)) : [];
-  const hv = homes.length ? totalIn(viewMonth, cur, (a) => a.type === 'home') : 0, lv = homes.length ? -totalIn(viewMonth, cur, (a) => a.type === 'loan') : 0;
-  $('oHome').hidden = !homes.length;
-  if (homes.length) {
-    $('oHomeAmt').textContent = money(hv - lv, cur, true);
-    $('oHomeMeta').textContent = lv ? `${money(hv, cur)} minus ${money(lv, cur)} loan` : money(hv, cur);
-  }
   $('oPension').hidden = !p;
-  $('oPensionSec').hidden = !p && !homes.length;
+  $('oPensionSec').hidden = !p;
   if (!p) return;
   $('oPensionAmt').textContent = money(p.v, 'EUR');
   // Compare with the amount before the last change, so a change stays visible until the next one.
@@ -733,7 +749,6 @@ function renderPension() {
   $('oPensionChg').textContent = before && Math.round(d) !== 0 ? `${d > 0 ? '+' : '−'}${money(Math.abs(d), 'EUR')} since ${monthName(before.m)}` : '';
 }
 $('oPension').onclick = () => { if (viewMonth) openPensionView(); };
-$('oHome').onclick = () => showTab('accounts');
 /* ---------- pension a month ---------- */
 // Pension is entered only when it moves, so each month shows the last amount entered. The line steps instead of sloping.
 // One year at a time, so the line stays readable however many years there are. The Years list picks the year.
