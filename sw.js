@@ -1,4 +1,4 @@
-const CACHE = 'nest-v8';
+const CACHE = 'nest-v9';
 const SHELL = ['./', './index.html', './manifest.json', './design-system/tokens.css?v=8', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

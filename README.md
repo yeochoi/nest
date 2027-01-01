@@ -1,6 +1,6 @@
 # Nest
 
-Everything you have, in one place. Nest replaces a monthly spreadsheet of cash, fixed deposits and investments in euro and won. Once a month you change only what moved, and Nest shows the total, how much you really saved and how much came from the won rate, and which fixed deposits mature soon.
+Everything you have, in one place. Nest replaces a monthly spreadsheet of cash, fixed deposits and investments in euro and won. Once a month you change only what moved, and Nest shows Europe in euro and Korea in won, how much each really grew, and which fixed deposits mature soon.
 
 Live at https://yeochoi.github.io/nest/. Open it in Safari and choose Add to Home Screen.
 
