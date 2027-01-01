@@ -90,8 +90,8 @@ html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93);
 .title-btn { all: unset; font-size: 20px; line-height: 26px; font-weight: 600; height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .title-btn:disabled { cursor: default; }
 .title-btn:disabled svg { display: none; }
-.change-btn { all: unset; font-size: 15px; line-height: 20px; margin-top: 6px; min-height: 32px; display: flex; align-items: center; cursor: pointer; }
-.change-btn:disabled { cursor: default; }
+.change-line { margin-top: 8px; }
+#oByCur { margin-top: 2px; }
 .trend { position: relative; margin-top: 6px; height: 130px; }
 .trend svg { display: block; overflow: visible; }
 .trend-hit { position: absolute; inset: 0; }
@@ -190,8 +190,8 @@ body:not(.on-overview) #updateBtn { display: none; }
       </div>
       <div id="oHas">
         <p class="figure num" id="oTotal" style="margin-top:18px"></p>
-        <button class="change-btn small" id="oChange" aria-expanded="false"></button>
-        <p class="meta" id="oWhy" hidden></p>
+        <p class="change-line small" id="oChange"></p>
+        <p class="meta num" id="oByCur"></p>
         <div class="list" id="oSplit" style="margin-top:24px">
           <div class="row static"><span class="l"><span class="body">Liquid</span><span class="meta num" id="oLiqChg"></span></span><span class="body num" id="oLiq"></span></div>
           <div class="row static"><span class="l"><span class="body">Locked</span><span class="meta num" id="oLockChg"></span></span><span class="body num" id="oLock"></span></div>
@@ -294,7 +294,7 @@ body:not(.on-overview) #updateBtn { display: none; }
       <h2 class="sec heading">About</h2>
       <div class="list">
         <button class="row" id="openDs"><span class="body">Design system</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="row static"><span class="body">Version</span><span class="body muted">12</span></div>
+        <div class="row static"><span class="body">Version</span><span class="body muted">13</span></div>
       </div>
     </div>
   </section>
@@ -576,7 +576,7 @@ document.querySelectorAll('.sheet-wrap').forEach((w) => {
 function pressOne(list, k) { list.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k))); }
 
 /* ---------- overview ---------- */
-let viewMonth = null, split = 'type', showWhy = false;
+let viewMonth = null, split = 'type';
 // One set of groups for the donut, its legend and Accounts, so they always agree.
 const GROUPS = {
   type: [['fixed', 'Term deposits', 'var(--chart-1)'], ['cash', 'Cash', 'var(--chart-2)'], ['invest', 'Investments', 'var(--chart-3)'], ['pension', 'Pension savings', 'var(--chart-4)'], ['home', 'Home', 'var(--chart-4)'], ['loan', 'Loans', 'var(--chart-4)']]
@@ -635,29 +635,23 @@ function renderOverview() {
   const prev = months[months.indexOf(viewMonth) - 1];
   if (prev) {
     const diff = total - totalIn(prev, cur);
-    // What last month's money in the other currency gained or lost from the rate alone.
-    const other = cur === 'EUR' ? 'KRW' : 'EUR';
-    const otherPrev = openIn(prev).filter((a) => curOf(a) === other).reduce((s, a) => s + valueIn(a, prev), 0);
-    const fx = conv(otherPrev, other, cur, rateFor(viewMonth)) - conv(otherPrev, other, cur, rateFor(prev));
-    const saved = diff - fx;
-    $('oChange').className = 'change-btn small ' + (diff >= 0 ? 'ink' : 'red');
+    $('oChange').className = 'change-line small ' + (diff >= 0 ? 'ink' : 'red');
     $('oChange').textContent = `${diff >= 0 ? '↑' : '↓'} ${money(Math.abs(diff), cur)} since ${monthName(prev)}`;
-    $('oChange').disabled = false;
-    const rateName = other === 'KRW' ? 'won' : 'euro';
-    const S = money(Math.abs(saved), cur), F = money(Math.abs(fx), cur);
-    let why;
-    if (Math.abs(fx) < 1) why = saved >= 0 ? `${S} saved` : `${S} less in your accounts`;
-    else why = `${saved >= 0 ? `${S} saved` : `${S} less in your accounts`}, ${fx >= 0 ? `${F} more` : `${F} less`} from the ${rateName} rate`;
-    $('oWhy').textContent = why;
-    $('oWhy').hidden = !showWhy;
-    $('oChange').setAttribute('aria-expanded', String(showWhy));
+    // Each currency in its own money, so the exchange rate cannot hide what really moved.
+    const parts = ['eu', 'kr'].filter((r) => openIn(viewMonth).some((a) => a.region === r) || openIn(prev).some((a) => a.region === r)).map((r) => {
+      const sum = (m) => openIn(m).filter((a) => a.region === r).reduce((t, a) => t + sign(a) * valueIn(a, m), 0);
+      const d = sum(viewMonth) - sum(prev), c = REGION[r].cur;
+      const txt = Math.round(d) === 0 ? 'no change' : `${d > 0 ? '+' : '−'}${money(Math.abs(d), c)}`;
+      return `${REGION[r].name} <span class="${Math.round(d) === 0 ? '' : d > 0 ? 'ink' : 'red'}">${txt}</span>`;
+    });
+    $('oByCur').innerHTML = parts.join(' · ');
+    $('oByCur').hidden = parts.length < 2;
   } else {
-    $('oChange').className = 'change-btn small muted'; $('oChange').textContent = 'Your first month in Nest'; $('oChange').disabled = true;
-    $('oWhy').hidden = true;
+    $('oChange').className = 'change-line small muted'; $('oChange').textContent = 'Your first month in Nest';
+    $('oByCur').hidden = true;
   }
   renderTrend(); renderMix(); renderPension();
 }
-$('oChange').onclick = () => { showWhy = !showWhy; $('oWhy').hidden = !showWhy; $('oChange').setAttribute('aria-expanded', String(showWhy)); };
 $('curTg').onclick = (e) => { const b = e.target.closest('button'); if (b) { state.settings.cur = b.dataset.k; save(); renderAll(); } };
 
 function renderSoon() {
